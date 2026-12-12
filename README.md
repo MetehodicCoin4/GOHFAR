@@ -1,6 +1,6 @@
 # GOHFAR
 
-**GOHFAR**, short for *Global Open HF Area Reference*, aims to be an open alternative to the ITU's *CIRAF zones*. It divides the whole Earth into zones that follow the structure of the ionosphere, which governs how shortwave propagates. The magnetic coordinate system is **quasi-dipole** (Richmond, 1995), computed from [IGRF-14](https://www.ngdc.noaa.gov/IAGA/vmod/igrf.html) with [apexpy](https://github.com/aburrell/apexpy).
+**GOHFAR**, short for *Global Open HF Area Reference*, aims to be an open alternative to the ITU's *CIRAF zones*. It divides the whole Earth into zones that follow the structure of the ionosphere, which governs how shortwave propagates. The magnetic coordinate system is **quasi-dipole** (Richmond, 1995), computed from [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) with [apexpy](https://github.com/aburrell/apexpy).
 
 ## Glossary
 
