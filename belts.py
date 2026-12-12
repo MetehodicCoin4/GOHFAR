@@ -1,19 +1,4 @@
-import json
-from pathlib import Path
-
-import numpy as np
-from apexpy import Apex
-
-EPOCH = 2025.0
-HEIGHT_KM = 300
-EDGES = [74, 60, 50, 35, 25, 5, -5, -25, -35, -50, -60, -74]
-STEP_DEG = 0.5
-
-
-def edge_points(apex, qd_lat):
-    qd_lon = np.arange(0, 360 + STEP_DEG, STEP_DEG)
-    lat, lon, _ = apex.qd2geo(qd_lat, qd_lon, HEIGHT_KM)
-    return list(zip(lon, lat))
+from grid import EDGES, parallel, write
 
 
 def split_at_antimeridian(points):
@@ -29,18 +14,14 @@ def split_at_antimeridian(points):
     return [[[round(float(lon), 5), round(float(lat), 5)] for lon, lat in part] for part in parts]
 
 
-apex = Apex(date=EPOCH)
-features = [
+write("belts", [
     {
         "type": "Feature",
         "properties": {"qd_lat": qd_lat},
         "geometry": {
             "type": "MultiLineString",
-            "coordinates": split_at_antimeridian(edge_points(apex, qd_lat)),
+            "coordinates": split_at_antimeridian(list(zip(*parallel(qd_lat)))),
         },
     }
     for qd_lat in EDGES
-]
-
-Path("out").mkdir(exist_ok=True)
-Path("out/belts.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+])
