@@ -48,6 +48,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work gohfar python belts.p
 
 ## Scripts
 
+- [`grid.py`](grid.py) holds what the scripts share: the epoch, the 300km height, the belt table and the code that traces a magnetic parallel.
 - [`belts.py`](belts.py) draws the 12 magnetic parallels that bound the belts (±5°, ±25°, ±35°, ±50°, ±60° and ±74°, epoch 2025) as lines in `out/belts.geojson`.
+- [`zones.py`](zones.py) draws the 110 zones as polygons in `out/zones.geojson`, with each zone's belt, hemisphere and edges as properties.
 
 Outputs go to `out/`, which git ignores, as GeoJSON in WGS 84 longitude and latitude.
