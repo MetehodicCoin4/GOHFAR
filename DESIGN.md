@@ -202,3 +202,19 @@ Coordinates are rounded to 5 decimals, about 1 m; GeoJSON puts 6 decimals at abo
 ### Checks
 
 checks.py tests the files before each release. The counts and IDs must be complete and unique, and every outline must turn counterclockwise. Every edge away from the map's border, the 180th meridian and the poles, must appear exactly once in each direction, so neighbors meet with no gap. The areas, in square degrees, must add up to 64,800, the whole 360° by 180° map, so nothing overlaps. And each zone's halves must rebuild exactly its outline.
+
+## Revisions
+
+The shapes are redrawn only when IGRF itself is revised, usually **every five years** ([Beggan et al., 2026](https://doi.org/10.1186/s40623-025-02360-0)), and each time for the new model's epoch, so after 2025.0 the next shapes will be drawn for 2030.0. Every zone, half and magnetic parallel records the **IGRF epoch** its shape was drawn for, in `igrf_epoch`, and the **release version** it belongs to, in `release_ver`.
+
+### Why revisions follow IGRF
+
+Following IGRF tells everyone in advance when the shapes will change. The alternative, redrawing whenever an edge drifts more than about 0.5°, would be set off by the fastest-moving spot about two years into each cycle, at a time set by the field rather than a calendar. The cost is that each release falls behind the field over its five years, by up to 1.2° at the worst spot (see [Why IGRF-14 for 2025.0](#why-igrf-14-for-20250)). Drawing each release for the middle of its five years would halve that, but it would rest on IGRF's forecast rather than its model at the epoch, and `igrf_epoch` would no longer name an IGRF epoch.
+
+### Release versions
+
+`release_ver` is text such as 1.0. Its first number goes up whenever any shape changes, with a new epoch or a fix to the geometry, and its second when only the fields change. Anyone who has worked out which points or squares fall in which zones can tell from the number alone whether to do it again. It is text because, as numbers, 1.10 and 1.1 are equal, so the tenth change to the fields would look like the first. checks.py makes sure every file of a release carries the same `igrf_epoch` and `release_ver`.
+
+### Why the shapes decide
+
+Which zone a place is in comes from the shapes of the release in use, not from a fresh QD calculation. The two can disagree near an edge: by up to 120 m for the same epoch, or 370 m near the South Pole (see [Tracing the magnetic parallels](#tracing-the-magnetic-parallels)), and by far more for any other date, because the field keeps drifting. With the shapes as the reference, everyone using a release gets the same answer, with or without apexpy, and a place's zone can change only with a new release. A zone's definition, its belt edges in QD latitude and its sector meridians, stays the same across releases, and so does its ID (see [Why IDs never change](#why-ids-never-change)).
