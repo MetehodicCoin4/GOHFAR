@@ -61,9 +61,9 @@ At 300 km, every point on a magnetic parallel lies on a field line with the same
 | --- | --- | --- | --- |
 | Equatorial (EQ) | 5°S to 5°N | 300 to 350 km | the fountain and the electrojet |
 | Crest (N1, S1) | 5° to 25° | 350 to 1,750 km | the two crests of the equatorial anomaly |
-| Lower mid-latitude (N2, S2) | 25° to 35° | 1,750 to 3,570 km | the crests' reach in storms |
-| Upper mid-latitude (N3, S3) | 35° to 50° | 3,570 to 9,770 km | the first mid-latitudes storms reach |
-| Sub-auroral (N4, S4) | 50° to 60° | 9,770 to 20,300 km | the plasmapause and the trough |
+| Lower Mid-Latitude (LML) (N2, S2) | 25° to 35° | 1,750 to 3,570 km | the crests' reach in storms |
+| Upper Mid-Latitude (UML) (N3, S3) | 35° to 50° | 3,570 to 9,770 km | the first mid-latitudes storms reach |
+| Sub-Auroral (N4, S4) | 50° to 60° | 9,770 to 20,300 km | the plasmapause and the trough |
 | Auroral (N5, S5) | 60° to 74° | 20,300 to 81,400 km | the auroral oval |
 | Cap (N6, S6) | 74° to 90° | above 81,400 km | the open field lines of the polar cap |
 
@@ -85,17 +85,17 @@ The two crests hold the densest F2 plasma on Earth, and so support the highest u
 
 After sunset the crests also get the strongest scintillation, the rapid fading of signals that pass through irregular plasma. Bubbles rise over the equator and stretch along their field lines to both sides, where the dense plasma around the crests makes them hit hardest. Over South America, GPS scintillation stayed within the crests' outer flanks on 90% of days and reached 20° or more on 22% ([Valladares et al., 2004](https://doi.org/10.5194/angeo-22-3155-2004)).
 
-### Lower mid-latitude (N2, S2)
+### Lower Mid-Latitude (LML) (N2, S2)
 
 This belt lies beyond the crests' quiet range but within their reach. When the sun is active their outer flanks spread into it, and storms push the crests themselves in. Strong storms can move them 10° to 15° poleward ([Astafyeva, 2009](https://doi.org/10.5194/angeo-27-1175-2009)): a moderate storm in 2023 took them to about 25°, and the May 2024 superstorm to about 35°S and 38°N ([Karan et al., 2024](https://doi.org/10.1029/2024GL110632), measured in QD).
 
 35° is a reasoned split inside a gradual region, not a sharp feature. It marks how far the crests reach in all but the most extreme storms, and it divides the mid-latitudes into a lower part that feels the equator's fountain and an upper part that storms from the auroral side reach first.
 
-### Upper mid-latitude (N3, S3)
+### Upper Mid-Latitude (UML) (N3, S3)
 
 Storms reach this belt first among the mid-latitudes. Heating in the auroral zone lowers the ratio of oxygen to nitrogen in the upper atmosphere, storm winds carry the change toward the equator at 50 to 300 m/s, and the F2 layer thins with it in a long-lasting "negative phase" ([Berényi et al., 2023](https://doi.org/10.3389/fspas.2023.1092850)). At one European station during the March 2015 storm, the F2 layer's critical frequency, foF2, fell by up to 50%, and the usable frequencies with it ([Tsagouri, 2022](https://doi.org/10.3390/atmos13020346)). The change grows with storm strength and reaches lower latitudes in summer and in the early morning.
 
-### Sub-auroral (N4, S4)
+### Sub-Auroral (N4, S4)
 
 Its field lines peak 2.5 to 4.2 Earth radii from Earth's center. That is where the plasmasphere, the dense, cold plasma that rotates with Earth, ends during moderate to strong activity. The foot of its edge, the plasmapause, lies in this belt from midnight to mid-afternoon whenever the highest Kp (the 0 to 9 index of geomagnetic activity) of the previous 24 hours is between 3.1 and 6.7 ([Carpenter and Anderson, 1992](https://doi.org/10.1029/91JA01548)). The mid-latitude trough, a night-time gap in the F layer, forms on about the same field lines ([Yizengaw and Moldwin, 2005](https://doi.org/10.1029/2005GL022854)). At local midnight in winter and at the equinoxes, it lies in this belt from Kp 2.1 to 6.7 ([Köhnlein and Raitt, 1977](https://doi.org/10.1016/0032-0633(77)90069-1)). Shortwave signals that travel along the trough at night often arrive tens of degrees off the great-circle direction, except in summer ([Siddle et al., 2004](https://doi.org/10.1029/2004RS003049)).
 
