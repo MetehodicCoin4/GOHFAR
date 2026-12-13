@@ -21,6 +21,12 @@ def on_border(edge):
     return (lon_a == lon_b and abs(lon_a) == 180) or (lat_a == lat_b and abs(lat_a) == 90)
 
 
+def rebuilt(properties):
+    code, sector = properties["belt_code"], properties["sector_num"]
+    zone = code if sector is None else f"{code}-{sector:02d}"
+    return zone, zone + (properties.get("side") or "")
+
+
 def check(name, count):
     features = load(name)
     ids = {feature["id"] for feature in features}
@@ -41,10 +47,26 @@ zones = check("zones", 134)
 halves = check("halves", 266)
 
 for zone in zones:
-    own = [half for half in halves if half["properties"]["zone"] == zone["id"]]
+    own = [half for half in halves if half["properties"]["zone_id"] == zone["id"]]
     names = {half["id"] for half in own}
     assert names in ({zone["id"] + "W", zone["id"] + "E"}, {zone["id"]}), f"{zone['id']}: halves named {names}"
     parts = {edge for half in own for edge in edges(half)}
     outline = {edge for edge in parts if edge[::-1] not in parts}
     assert outline == set(edges(zone)), f"{zone['id']} differs from its halves"
 print("every zone matches its halves")
+
+for key, features in (("zone_id", zones), ("half_id", halves)):
+    for feature in features:
+        zone_id, full_id = rebuilt(feature["properties"])
+        assert feature["id"] == feature["properties"][key] == full_id, f"{feature['id']}: ID and fields differ"
+        assert feature["properties"]["zone_id"] == zone_id, f"{feature['id']}: wrong zone_id"
+print("every ID matches its fields")
+
+stamps = {
+    (feature["properties"]["igrf_epoch"], feature["properties"]["release_ver"])
+    for name in ("zones", "halves", "belts")
+    for feature in load(name)
+}
+assert len(stamps) == 1, f"the files mix epochs or release versions: {stamps}"
+igrf_epoch, release_ver = stamps.pop()
+print(f"every file is igrf_epoch {igrf_epoch}, release_ver {release_ver}")

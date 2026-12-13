@@ -1,9 +1,9 @@
-from grid import BELTS, ring, write, zone_id
+from grid import BELTS, IGRF_EPOCH, RELEASE_VER, ring, sector_num, write, zone_id
 
 
 def split(west, width):
     if width == 360:
-        return [("", west, west + width)]
+        return [(None, west, west + width)]
     middle = west + width // 2
     return [("W", west, middle), ("E", middle, west + width)]
 
@@ -11,14 +11,20 @@ def split(west, width):
 write("halves", [
     {
         "type": "Feature",
-        "id": zone_id(code, west, width) + side,
+        "id": zone_id(code, west, width) + (side or ""),
         "properties": {
-            "zone": zone_id(code, west, width),
-            "belt": name,
+            "half_id": zone_id(code, west, width) + (side or ""),
+            "zone_id": zone_id(code, west, width),
+            "belt_code": code,
+            "belt_name": name,
+            "sector_num": sector_num(west, width),
+            "side": side,
             "qd_lat_south": south,
             "qd_lat_north": north,
             "lon_west": half_west,
             "lon_east": half_east,
+            "igrf_epoch": IGRF_EPOCH,
+            "release_ver": RELEASE_VER,
         },
         "geometry": {"type": "Polygon", "coordinates": [ring(south, north, half_west, half_east)]},
     }

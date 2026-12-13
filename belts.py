@@ -1,4 +1,4 @@
-from grid import EDGES, parallel, write
+from grid import EDGES, IGRF_EPOCH, RELEASE_VER, parallel, write
 
 
 def split_at_antimeridian(points):
@@ -17,7 +17,7 @@ def split_at_antimeridian(points):
 write("belts", [
     {
         "type": "Feature",
-        "properties": {"qd_lat": qd_lat},
+        "properties": {"qd_lat": qd_lat, "igrf_epoch": IGRF_EPOCH, "release_ver": RELEASE_VER},
         "geometry": {
             "type": "MultiLineString",
             "coordinates": split_at_antimeridian(list(zip(*parallel(qd_lat)))),
