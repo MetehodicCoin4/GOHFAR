@@ -18,9 +18,9 @@
 | --- | --- | --- | --- | --- | --- |
 | Equatorial | EQ | 5°S to 5°N | 30° (2 hours) | 12 | 24 |
 | Crest | N1, S1 | 5° to 25° | 30° (2 hours) | 12 + 12 | 24 + 24 |
-| Lower mid-latitude | N2, S2 | 25° to 35° | 30° (2 hours) | 12 + 12 | 24 + 24 |
-| Upper mid-latitude | N3, S3 | 35° to 50° | 30° (2 hours) | 12 + 12 | 24 + 24 |
-| Sub-auroral | N4, S4 | 50° to 60° | 30° (2 hours) | 12 + 12 | 24 + 24 |
+| Lower Mid-Latitude (LML) | N2, S2 | 25° to 35° | 30° (2 hours) | 12 + 12 | 24 + 24 |
+| Upper Mid-Latitude (UML) | N3, S3 | 35° to 50° | 30° (2 hours) | 12 + 12 | 24 + 24 |
+| Sub-Auroral | N4, S4 | 50° to 60° | 30° (2 hours) | 12 + 12 | 24 + 24 |
 | Auroral | N5, S5 | 60° to 74° | 30° (2 hours) | 12 + 12 | 24 + 24 |
 | Cap | N6, S6 | 74° to 90° | Whole | 1 + 1 | Whole |
 | **Total** | | | | **134** | **264** + 2 caps |
@@ -62,10 +62,29 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work gohfar python belts.p
 
 ## Scripts
 
-- [`grid.py`](grid.py) holds what the scripts share: the epoch, the 300 km height, the belt table and the code that traces magnetic parallels, outlines zones and gives them IDs.
-- [`belts.py`](belts.py) draws the 12 magnetic parallels that bound the belts (±5°, ±25°, ±35°, ±50°, ±60° and ±74°, epoch 2025) as lines in `out/belts.geojson`.
-- [`zones.py`](zones.py) draws the 134 zones as polygons in `out/zones.geojson`, each with its ID, belt and edges.
-- [`halves.py`](halves.py) draws the 264 halves and the 2 caps as polygons in `out/halves.geojson`, each with its ID, zone, belt and edges.
-- [`checks.py`](checks.py) tests the files from `zones.py` and `halves.py`: the counts, unique IDs, full coverage without gaps or overlaps, and halves that exactly fill their zones.
+- [`grid.py`](grid.py) holds what the scripts share: the IGRF epoch, the release version, the 300 km height, the belt table and the code that traces magnetic parallels, outlines zones and gives them IDs.
+- [`belts.py`](belts.py) draws the 12 magnetic parallels that bound the belts (±5°, ±25°, ±35°, ±50°, ±60° and ±74°, epoch 2025.0) as lines in `out/belts.geojson`.
+- [`zones.py`](zones.py) draws the 134 zones as polygons in `out/zones.geojson`, each with the [fields](#fields) below.
+- [`halves.py`](halves.py) draws the 264 halves and the 2 caps as polygons in `out/halves.geojson`, each with the same fields plus its own ID and side.
+- [`checks.py`](checks.py) tests the three files: the counts, unique IDs, full coverage without gaps or overlaps, halves that exactly fill their zones, IDs that match their fields, and one IGRF epoch and release version throughout.
 
 Outputs go to `out/`, which git ignores, as GeoJSON in WGS 84 longitude and latitude.
+
+## Fields
+
+Every zone and half carries these fields, and its ID is also its GeoJSON `id`.
+
+| Field | Example | Meaning |
+| --- | --- | --- |
+| `zone_id` | N3-07 | The zone's ID. In a half, the zone it belongs to. |
+| `half_id` | N3-07W | Halves only: the half's own ID. |
+| `belt_code` | N3 | The belt's code. |
+| `belt_name` | Upper Mid-Latitude | The belt's name. |
+| `sector_num` | 7 | The sector's number, 1 to 12, which the ID writes with two digits. Null for the caps. |
+| `side` | W | Halves only: W or E. Null for the caps. |
+| `qd_lat_south`, `qd_lat_north` | 35, 50 | The QD latitudes of its southern and northern edges. |
+| `lon_west`, `lon_east` | 0, 30 | The longitudes of its western and eastern edges. |
+| `igrf_epoch` | 2025.0 | The IGRF epoch the shapes were drawn for. |
+| `release_ver` | 1.0 | The release, as text. The first number goes up when any shape changes, the second when only the fields change. |
+
+The lines in `out/belts.geojson` carry `qd_lat`, `igrf_epoch` and `release_ver`.
