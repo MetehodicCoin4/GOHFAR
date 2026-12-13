@@ -1,6 +1,6 @@
 # Design
 
-Why GOHFAR's zones are drawn the way they are. The [README](README.md) gives the overview; this file gives the reasoning and the numbers behind each choice.
+This document's goal is to explain why GOHFAR's zones are drawn the way they are. The [README](README.md) gives the overview; this file gives the reasoning and the numbers behind each choice.
 
 ## Coordinates
 
