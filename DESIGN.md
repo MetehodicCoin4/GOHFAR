@@ -191,6 +191,8 @@ The shapes are GeoJSON in WGS 84 longitude and latitude ([RFC 7946](https://www.
 
 Each magnetic parallel starts as 720 points of constant QD latitude at 300 km, one every 0.5° of QD longitude, converted to geographic coordinates with [apexpy](https://github.com/aburrell/apexpy). Ordered by longitude, they give the parallel's latitude at any meridian by linear interpolation. That works because every parallel runs steadily eastward: each step moves at least 0.25° east, and the tightest spot is on the 74th magnetic parallel south.
 
+Along any meridian, an outline is at most 120 m off the true parallel it follows. The 74th magnetic parallel south is the exception: it passes 89 km from the South Pole, where one step spans up to 10.2° of longitude, and outlines along it are up to 370 m off.
+
 ### Outlines
 
 A zone's outline runs east along its southern parallel, back west along its northern one, and closes along its two meridians, so every outline turns counterclockwise, as GeoJSON requires ([RFC 7946, section 3.1.6](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.6)). Its vertices are the traced points between its meridians plus one on every 15° meridian. Neighbors build their shared edge from the same points, so the two copies match exactly, and the 15° vertices are where halves split. A cap's outline runs along its parallel and closes along the pole. Because the 180th meridian is a sector edge, no outline crosses it, so none needs the cut that GeoJSON asks for there ([RFC 7946, section 3.1.9](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.9)).
