@@ -29,13 +29,11 @@ New York lies 10° south of Kyiv but 2° north of it magnetically. Singapore and
 
 A tilted dipole, the textbook model of Earth's field, fixes only part of this, because the real field is uneven. Along the 60th magnetic parallel north, dipole latitude from IGRF-14's own dipole term ranges from 54.7° over central Siberia to 65.6° southeast of Greenland.
 
-QD coordinates ([Richmond, 1995](https://doi.org/10.5636/jgg.47.191)) follow the real field. A point's field line is traced up to its apex, its highest point, at height $h_A$. The point, at height $h$, then gets the latitude that a dipole field line with the same apex would give it ([Laundal and Richmond, 2017](https://doi.org/10.1007/s11214-016-0275-y)):
+QD coordinates ([Richmond, 1995](https://doi.org/10.5636/jgg.47.191)) follow the real field. A point's field line is traced up to its apex, its highest point, at height *h*<sub>A</sub>. The point, at height *h*, then gets the latitude *λ* that a dipole field line with the same apex would give it ([Laundal and Richmond, 2017](https://doi.org/10.1007/s11214-016-0275-y)):
 
-```math
-\lambda_{QD} = \pm \arccos \sqrt{\frac{R_E + h}{R_E + h_A}}
-```
+cos<sup>2</sup> *λ* = (*R*<sub>E</sub> + *h*) / (*R*<sub>E</sub> + *h*<sub>A</sub>)
 
-$R_E$ is Earth's mean radius, 6,371.009 km, and the sign is positive in the northern magnetic hemisphere.
+*R*<sub>E</sub> is Earth's mean radius, 6,371.009 km, and *λ* is positive in the northern magnetic hemisphere.
 
 QD is defined everywhere and was designed for the ionosphere. The main alternative, AACGM-v2 ([Shepherd, 2014](https://doi.org/10.1002/2014JA020264)), agrees with it within about 1° at high latitudes: our 60th and 74th magnetic parallels lie at AACGM 60.6° to 60.8° and 74.3° to 74.5°. But AACGM has gaps at low latitudes. At 300 km it has no value from 2°N to 20°N along the Greenwich meridian, so it cannot draw the equatorial belt, and using it only near the poles would leave a seam where the two systems meet.
 
