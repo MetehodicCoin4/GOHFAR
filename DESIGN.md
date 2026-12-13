@@ -114,3 +114,33 @@ For shortwave, the oval brings absorption and fading. ITU-R P.533, the ITU's met
 Poleward of the oval, most field lines are open: they connect to the solar wind instead of returning to Earth. [Burrell et al. (2020)](https://doi.org/10.5194/angeo-38-481-2020) take 74° as the polar cap's typical edge, about 73.6° in QD at 300 km. Open field lines let energetic particles from the sun straight in, so in solar radiation storms [NOAA](https://www.spaceweather.gov/noaa-scales-explanation) expects degraded HF through the polar regions at level S3 and blackout at S4.
 
 The cap edge can't go above 74°. The geographic South Pole sits at QD -74.76° (2025.0) and moves about 0.014° a year deeper into the cap. With a 75° edge it would fall just outside the southern cap, and all twelve sectors of the S5 belt would meet there.
+
+## Sectors
+
+Sectors cut the belts along meridians, so each holds a fixed range of local time (see [Longitude stays geographic](#longitude-stays-geographic)). Every belt except the caps has **12 sectors of 30°**, two hours of local time each, with edges on every 30th meridian from the 180th. That makes 132 zones, plus the two caps.
+
+### Why two hours
+
+Local time changes smoothly with longitude, so the width is a choice of resolution rather than a physical boundary. At any moment, local time inside a 30° sector spans two hours, and inside a half, one.
+
+Most of the belts' features change around sunrise, sunset or midnight and then hold for hours (see [Belts](#belts)), so a two-hour sector keeps a zone close to one stage of the day. One-hour sectors would follow them more closely but double the 132 zones to 264; halves give one hour where a finer aim is needed.
+
+### Why the same width in every belt
+
+The sub-auroral and auroral belts could take wider sectors, since their zones come out smaller. One width everywhere instead keeps every sector edge running unbroken from one cap to the other, so each zone has exactly one neighbor across each belt edge, and a sector number means the same longitudes in every belt.
+
+The cost is size. Measured on the WGS84 ellipsoid, zones in the sub-auroral and auroral belts average 2.0 to 2.4 million km², against 3.0 to 4.7 million in the mid-latitude belts. The smallest, in the southern auroral belt, covers 0.82 million km² over Antarctica and reaches within a degree of the South Pole.
+
+### Why every 30th meridian
+
+Edges fall on every 30th meridian counted from the 180th, so the 180th meridian and Greenwich are both edges. No zone crosses the 180th meridian, where GeoJSON says shapes should be cut in two ([RFC 7946, section 3.1.9](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.9)).
+
+### Why not magnetic local time
+
+Magnetic local time (MLT) orders data by the sun's position in magnetic coordinates: it measures a place's magnetic longitude from that of the point under the sun ([Laundal and Richmond, 2017](https://doi.org/10.1007/s11214-016-0275-y)). Magnetic longitude is reckoned around the magnetic pole, which is offset from the geographic one, so a place's MLT runs ahead of or behind its solar time by an amount that changes through the day. A sector fixed to geographic meridians therefore covers a range of MLT that shifts with the hour, and one fixed to magnetic meridians would do the same with solar time. Only one can be fixed, and the sun sets day and night.
+
+### Why the caps stay whole
+
+The caps' field lines are mostly open to the solar wind, and the space weather that comes down them, such as the HF blackout of a severe solar radiation storm, covers the polar regions as a whole (see [Cap](#cap-n6-s6)). So there, the hour matters far less than in the belts.
+
+Sectors would also fit the caps badly. They all meet at the geographic pole, but each cap is centered on the magnetic pole, so the geographic pole lies off center, and in the south just inside the cap's edge. Twelve sectors would cut the southern cap into pieces from about 2,200 km² to 2.73 million km², and the northern cap into pieces from 0.42 to 1.72 million km².
