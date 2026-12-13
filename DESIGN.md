@@ -153,10 +153,36 @@ A zone is the part of one belt inside one sector, bounded by two magnetic parall
 
 Measured on the WGS84 ellipsoid, zones range from 0.82 to 8.61 million km², and the caps cover 9.70 million km² in the south and 10.07 million in the north. A zone's size depends on how much QD latitude its belt spans, how close together the meridians run at its latitude, and how far the uneven field stretches or squeezes the belt there. The crest belts span 20° of QD latitude, the most of any belt, so their zones average 6.7 million km² in the north and 7.1 million in the south. The largest zone covers most of eastern Brazil, where the southern crest belt stretches across 39° of geographic latitude.
 
-Across all 134, zones average 3.81 million km², against 6.0 million for CIRAF's 85 zones ([ITU-R SM.1413-4](https://www.itu.int/dms_pubrec/itu-r/rec/sm/R-REC-SM.1413-4-201709-I!!PDF-E.pdf)).
+Across all 134, zones average 3.81 million km², against 6.0 million for CIRAF's 85 zones ([ITU-R SM.1413-4](https://www.itu.int/rec/R-REC-SM.1413/en)).
 
 ### Halves
 
 Each zone splits at its middle meridian into a west and an east half, 15° wide. The split runs only along a meridian, because a split by latitude would cut across the feature its belt holds, while the belt edges were placed to sit between features (see [Belts](#belts)). The caps stay whole (see [Why the caps stay whole](#why-the-caps-stay-whole)).
 
 That makes **264** halves plus the two caps. Each half lies inside one zone, and a zone's two halves fill it exactly.
+
+## IDs
+
+A zone's ID is its **belt code, a hyphen and its two-digit sector number**. A half adds W or E, and the caps are just N6 and S6.
+
+> *Example:* Paris is in **N3-07**, in half N3-07W.
+
+### Why IDs say where a zone is
+
+A CIRAF zone number has to be looked up on the map in [ITU-R SM.1413-4](https://www.itu.int/rec/R-REC-SM.1413/en). A GOHFAR ID says where the zone is: the belt code gives the magnetic hemisphere and how far from the magnetic equator the zone lies, and the sector number gives its longitude, and with it the local time. Neighbors follow from the ID too:
+
+> *Example:* N3-07's eastern neighbor is N3-08, and its poleward neighbor is N4-07.
+
+### Why N and S follow the magnetic equator
+
+The belts mirror each other across the magnetic equator, and N3 and S3, for example, are the two ends of one shell of field lines (see [Belts](#belts)). So N and S name magnetic hemispheres, not geographic ones: Singapore, at 1.4°N, is in S1-10.
+
+### Why numbering starts at the 180th meridian
+
+The numbers have to wrap from 12 back to 01 somewhere. Starting at Greenwich would put that jump right through Spain and France, so neighbors in western Europe would be numbered 12 and 01. Starting at the 180th meridian puts it over the Pacific, where little land lies. It also matches the common world map that starts at the 180th meridian, where the sectors read 01 to 12 from left to right.
+
+So 01 runs from 180° to 150°W, 07 starts at Greenwich, and 12 ends back at 180°, with numbers rising eastward as local time does. Two digits keep every zone ID outside the caps five characters long, so IDs sort in order as text, and capitals, digits and a hyphen work unchanged in file names, URLs and databases.
+
+### Why IDs never change
+
+A zone's definition, its belt edges in QD latitude and its sector meridians, never changes, so neither does its ID. When the shapes are redrawn for a new IGRF epoch, the edges move on the map (see [Why IGRF-14 for 2025.0](#why-igrf-14-for-20250)), but every zone keeps its ID, and no ID ever passes to another zone. IDs are fixed from the first public release.
