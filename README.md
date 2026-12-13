@@ -66,5 +66,6 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work gohfar python belts.p
 - [`belts.py`](belts.py) draws the 12 magnetic parallels that bound the belts (±5°, ±25°, ±35°, ±50°, ±60° and ±74°, epoch 2025) as lines in `out/belts.geojson`.
 - [`zones.py`](zones.py) draws the 110 zones as polygons in `out/zones.geojson`, each with its ID, belt and edges.
 - [`halves.py`](halves.py) draws the 216 halves and the 2 caps as polygons in `out/halves.geojson`, each with its ID, zone, belt and edges.
+- [`checks.py`](checks.py) tests the files from `zones.py` and `halves.py`: the counts, unique IDs, full coverage without gaps or overlaps, and halves that exactly fill their zones.
 
 Outputs go to `out/`, which git ignores, as GeoJSON in WGS 84 longitude and latitude.
