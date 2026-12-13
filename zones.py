@@ -30,12 +30,18 @@ def ring(south, north, west, east):
     return [[round(float(lon), 5), round(float(lat), 5)] for lon, lat in lower + upper + lower[:1]]
 
 
+def zone_id(code, west, width):
+    if width == 360:
+        return code
+    return f"{code}-{(west + 180) // width + 1:02d}"
+
+
 write("zones", [
     {
         "type": "Feature",
+        "id": zone_id(code, west, width),
         "properties": {
             "belt": name,
-            "hemisphere": hemisphere,
             "qd_lat_south": south,
             "qd_lat_north": north,
             "lon_west": west,
@@ -43,6 +49,6 @@ write("zones", [
         },
         "geometry": {"type": "Polygon", "coordinates": [ring(south, north, west, west + width)]},
     }
-    for name, hemisphere, south, north, width in BELTS
+    for code, name, south, north, width in BELTS
     for west in range(-180, 180, width)
 ])

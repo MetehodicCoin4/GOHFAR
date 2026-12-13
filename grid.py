@@ -8,19 +8,19 @@ EPOCH = 2025.0
 HEIGHT_KM = 300
 STEP_DEG = 0.5
 BELTS = [
-    ("cap", "S", -90, -74, 360),
-    ("auroral", "S", -74, -60, 60),
-    ("sub-auroral", "S", -60, -50, 60),
-    ("upper mid-latitude", "S", -50, -35, 30),
-    ("lower mid-latitude", "S", -35, -25, 30),
-    ("crest", "S", -25, -5, 30),
-    ("equatorial", None, -5, 5, 30),
-    ("crest", "N", 5, 25, 30),
-    ("lower mid-latitude", "N", 25, 35, 30),
-    ("upper mid-latitude", "N", 35, 50, 30),
-    ("sub-auroral", "N", 50, 60, 60),
-    ("auroral", "N", 60, 74, 60),
-    ("cap", "N", 74, 90, 360),
+    ("S6", "cap", -90, -74, 360),
+    ("S5", "auroral", -74, -60, 60),
+    ("S4", "sub-auroral", -60, -50, 60),
+    ("S3", "upper mid-latitude", -50, -35, 30),
+    ("S2", "lower mid-latitude", -35, -25, 30),
+    ("S1", "crest", -25, -5, 30),
+    ("EQ", "equatorial", -5, 5, 30),
+    ("N1", "crest", 5, 25, 30),
+    ("N2", "lower mid-latitude", 25, 35, 30),
+    ("N3", "upper mid-latitude", 35, 50, 30),
+    ("N4", "sub-auroral", 50, 60, 60),
+    ("N5", "auroral", 60, 74, 60),
+    ("N6", "cap", 74, 90, 360),
 ]
 EDGES = sorted({lat for _, _, south, north, _ in BELTS for lat in (south, north)} - {-90, 90}, reverse=True)
 
