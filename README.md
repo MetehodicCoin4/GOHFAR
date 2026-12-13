@@ -88,3 +88,9 @@ Every zone and half carries these fields, and its ID is also its GeoJSON `id`.
 | `release_ver` | 1.0 | The release, as text. The first number goes up when any shape changes, the second when only the fields change. |
 
 The lines in `out/belts.geojson` carry `qd_lat`, `igrf_epoch` and `release_ver`.
+
+## License
+
+The code, meaning the `.py` files and the [`Dockerfile`](Dockerfile), is under the [MIT License](LICENSE). Everything else is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the belts, zones and halves, these docs and any maps from this repository. You may use, share and adapt it for any purpose, as long as you credit GOHFAR, link the license and say what you changed.
+
+> *Credit line:* From [GOHFAR](https://github.com/MetehodicCoin4/GOHFAR), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
