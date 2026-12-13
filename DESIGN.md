@@ -50,3 +50,67 @@ The field drifts, so the shapes are drawn for one epoch, 2025.0. By IGRF-14's fo
 ### Longitude stays geographic
 
 Sectors use plain geographic longitude, because the sun, not the field, sets day and night, and broadcast schedules run on clock time. 15° of longitude is one hour of local time. [Sectors](#sectors) explains their widths.
+
+## Belts
+
+Belts run between magnetic parallels and mirror each other across the magnetic equator. Each holds one part of the ionosphere's structure, and each edge sits between ionospheric features rather than on one, so a feature shifting with the season, the solar cycle or a storm mostly stays in its belt. The edges don't move with conditions, so schedules, reports and statistics made at different times line up. Where a feature is right now, such as tonight's auroral oval, belongs in a separate layer on top of the zones.
+
+At 300 km, every point on a magnetic parallel lies on a field line with the same apex height (see [Why quasi-dipole](#why-quasi-dipole)), so each belt is a shell of field lines. Both ends of a field line share the same QD latitude, north and south, so N3 and S3, for example, are the two ends of one shell. Charged particles move along field lines, which is why most features come in such pairs.
+
+| Belt | QD latitude | Apex height | Holds |
+| --- | --- | --- | --- |
+| Equatorial (EQ) | 5°S to 5°N | 300 to 350 km | the fountain and the electrojet |
+| Crest (N1, S1) | 5° to 25° | 350 to 1,750 km | the two crests of the equatorial anomaly |
+| Lower mid-latitude (N2, S2) | 25° to 35° | 1,750 to 3,570 km | the crests' reach in storms |
+| Upper mid-latitude (N3, S3) | 35° to 50° | 3,570 to 9,770 km | the first mid-latitudes storms reach |
+| Sub-auroral (N4, S4) | 50° to 60° | 9,770 to 20,300 km | the plasmapause and the trough |
+| Auroral (N5, S5) | 60° to 74° | 20,300 to 81,400 km | the auroral oval |
+| Cap (N6, S6) | 74° to 90° | above 81,400 km | the open field lines of the polar cap |
+
+*Apex heights from the QD formula at 300 km. IGRF models only the field from inside Earth, and far out, currents in space stretch the real field lines, so the last two rows are model values.*
+
+Papers give high-latitude boundaries in corrected geomagnetic (CGM) or invariant latitude, which mark a field line where it meets the ground. At 300 km the same line sits 0.4° to 1.1° closer to the equator, between 74° and 50°. The numbers below are converted with cos *λ* = √(1 + *h*/*R*<sub>E</sub>) cos *Λ*, where *Λ* is the paper's latitude.
+
+### Equatorial (EQ)
+
+At the magnetic equator the field lines run horizontally. By day, an eastward electric field lifts plasma there onto higher field lines, and it slides down them to both sides: the fountain effect ([Rishbeth, 2000](https://doi.org/10.1007/s00585-000-0730-6)). The F2 layer over the equator thins, typically to about 30% below the two crests of the equatorial ionization anomaly that build up on either side. The equatorial electrojet, a strong daytime current, flows within 3° of the magnetic equator ([Yamazaki and Maute, 2017](https://doi.org/10.1007/s11214-016-0282-z)).
+
+After sunset the layer here often turns unstable and breaks up into plasma bubbles, which ionosondes record as spread F. The bubbles form here, but they do most of their harm in the crest belt.
+
+The edges at 5° sit between the electrojet and the crests, which stay near 10° to 20° when the field is quiet ([Karan et al., 2024](https://doi.org/10.1029/2024GL110632)).
+
+### Crest (N1, S1)
+
+The two crests hold the densest F2 plasma on Earth, and so support the highest usable frequencies. When the field is quiet they sit near 10° to 20° ([Karan et al., 2024](https://doi.org/10.1029/2024GL110632)), farther out when the sun is more active ([Zhao et al., 2009](https://doi.org/10.5194/angeo-27-3861-2009)). The field lines that feed them peak at about 500 to 1,200 km.
+
+After sunset the crests also get the strongest scintillation, the rapid fading of signals that pass through irregular plasma. Bubbles rise over the equator and stretch along their field lines to both sides, where the dense plasma around the crests makes them hit hardest. Over South America, GPS scintillation stayed within the crests' outer flanks on 90% of days and reached 20° or more on 22% ([Valladares et al., 2004](https://doi.org/10.5194/angeo-22-3155-2004)).
+
+### Lower mid-latitude (N2, S2)
+
+This belt lies beyond the crests' quiet range but within their reach. When the sun is active their outer flanks spread into it, and storms push the crests themselves in. Strong storms can move them 10° to 15° poleward ([Astafyeva, 2009](https://doi.org/10.5194/angeo-27-1175-2009)): a moderate storm in 2023 took them to about 25°, and the May 2024 superstorm to about 35°S and 38°N ([Karan et al., 2024](https://doi.org/10.1029/2024GL110632), measured in QD).
+
+35° is a reasoned split inside a gradual region, not a sharp feature. It marks how far the crests reach in all but the most extreme storms, and it divides the mid-latitudes into a lower part that feels the equator's fountain and an upper part that storms from the auroral side reach first.
+
+### Upper mid-latitude (N3, S3)
+
+Storms reach this belt first among the mid-latitudes. Heating in the auroral zone lowers the ratio of oxygen to nitrogen in the upper atmosphere, storm winds carry the change toward the equator at 50 to 300 m/s, and the F2 layer thins with it in a long-lasting "negative phase" ([Berényi et al., 2023](https://doi.org/10.3389/fspas.2023.1092850)). At one European station during the March 2015 storm, the F2 layer's critical frequency, foF2, fell by up to 50%, and the usable frequencies with it ([Tsagouri, 2022](https://doi.org/10.3390/atmos13020346)). The change grows with storm strength and reaches lower latitudes in summer and in the early morning.
+
+### Sub-auroral (N4, S4)
+
+Its field lines peak 2.5 to 4.2 Earth radii from Earth's center. That is where the plasmasphere, the dense, cold plasma that rotates with Earth, ends during moderate to strong activity. The foot of its edge, the plasmapause, lies in this belt from midnight to mid-afternoon whenever the highest Kp (the 0 to 9 index of geomagnetic activity) of the previous 24 hours is between 3.1 and 6.7 ([Carpenter and Anderson, 1992](https://doi.org/10.1029/91JA01548)). The mid-latitude trough, a night-time gap in the F layer, forms on about the same field lines ([Yizengaw and Moldwin, 2005](https://doi.org/10.1029/2005GL022854)). At local midnight in winter and at the equinoxes, it lies in this belt from Kp 2.1 to 6.7 ([Köhnlein and Raitt, 1977](https://doi.org/10.1016/0032-0633(77)90069-1)). Shortwave signals that travel along the trough at night often arrive tens of degrees off the great-circle direction, except in summer ([Siddle et al., 2004](https://doi.org/10.1029/2004RS003049)).
+s
+When the field is quiet, both features lie a few degrees poleward of 60°. They reach 50° only when Kp nears 7, which happens in about 1% of three-hour periods by [NOAA's storm counts](https://www.spaceweather.gov/noaa-scales-explanation).
+
+### Auroral (N5, S5)
+
+This is the auroral oval, where particles from the magnetosphere rain into the upper atmosphere. At local midnight its equatorward edge reaches 60° at a Kp of about 3 to 4: 3.7 in a fit to DMSP satellite data ([Madden and Gussenhoven, 1990](https://apps.dtic.mil/sti/pdfs/ADA232845.pdf)) and 3.2 in Starkov's oval model ([Sigernes et al., 2011](https://doi.org/10.1051/swsc/2011003)). At Kp 5 it lies at about 56° to 58°, and by the same NOAA counts, Kp reaches 5 or more in about 8% of three-hour periods. Its poleward edge at midnight stays between 70° and 73° from Kp 2 to 5.
+
+On the day side the oval runs higher, at 73° to 76° when Kp is 2 or 3, so there it straddles the cap edge. Fixed belts can't follow that day-night shift, and 74° is also the polar cap's typical edge (see [Cap](#cap-n6-s6)).
+
+For shortwave, the oval brings absorption and fading. ITU-R P.533, the ITU's method for predicting HF propagation, adds up to 21 dB of loss on paths through auroral latitudes ([ITU-R P.533](https://www.itu.int/rec/R-REC-P.533/en)).
+
+### Cap (N6, S6)
+
+Poleward of the oval, most field lines are open: they connect to the solar wind instead of returning to Earth. [Burrell et al. (2020)](https://doi.org/10.5194/angeo-38-481-2020) take 74° as the polar cap's typical edge, about 73.6° in QD at 300 km. Open field lines let energetic particles from the sun straight in, so in solar radiation storms [NOAA](https://www.spaceweather.gov/noaa-scales-explanation) expects degraded HF through the polar regions at level S3 and blackout at S4.
+
+The cap edge can't go above 74°. The geographic South Pole sits at QD -74.76° (2025.0) and moves about 0.014° a year deeper into the cap. With a 75° edge it would fall just outside the southern cap, and all six sectors of the S5 belt would meet there.
