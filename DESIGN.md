@@ -1,6 +1,6 @@
 # Design
 
-This document's goal is to explain why GOHFAR's zones are drawn the way they are. The [README](README.md) gives the overview; this file gives the reasoning and the numbers behind each choice.
+This document's goal is to explain GOHFAR's design choices. The [README](README.md) gives the overview; this file gives the reasoning and the numbers behind each choice.
 
 ## Coordinates
 
@@ -131,10 +131,6 @@ The sub-auroral and auroral belts could take wider sectors, since their zones co
 
 The cost is size. Measured on the WGS84 ellipsoid, zones in the sub-auroral and auroral belts average 2.0 to 2.4 million km², against 3.0 to 4.7 million in the mid-latitude belts. The smallest, in the southern auroral belt, covers 0.82 million km² over Antarctica and reaches within a degree of the South Pole.
 
-### Why every 30th meridian
-
-Edges fall on every 30th meridian counted from the 180th, so the 180th meridian and Greenwich are both edges. No zone crosses the 180th meridian, where GeoJSON says shapes should be cut in two ([RFC 7946, section 3.1.9](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.9)).
-
 ### Why not magnetic local time
 
 Magnetic local time (MLT) orders data by the sun's position in magnetic coordinates: it measures a place's magnetic longitude from that of the point under the sun ([Laundal and Richmond, 2017](https://doi.org/10.1007/s11214-016-0275-y)). Magnetic longitude is reckoned around the magnetic pole, which is offset from the geographic one, so a place's MLT runs ahead of or behind its solar time by an amount that changes through the day. A sector fixed to geographic meridians therefore covers a range of MLT that shifts with the hour, and one fixed to magnetic meridians would do the same with solar time. Only one can be fixed, and the sun sets day and night.
@@ -186,3 +182,21 @@ So 01 runs from 180° to 150°W, 07 starts at Greenwich, and 12 ends back at 180
 ### Why IDs never change
 
 A zone's definition, its belt edges in QD latitude and its sector meridians, never changes, so neither does its ID. When the shapes are redrawn for a new IGRF epoch, the edges move on the map (see [Why IGRF-14 for 2025.0](#why-igrf-14-for-20250)), but every zone keeps its ID, and no ID ever passes to another zone. IDs are fixed from the first public release.
+
+## Geometry
+
+The shapes are GeoJSON in WGS 84 longitude and latitude ([RFC 7946](https://www.rfc-editor.org/rfc/rfc7946)), built from **12 magnetic parallels traced every 0.5° of QD longitude**.
+
+### Tracing the magnetic parallels
+
+Each magnetic parallel starts as 720 points of constant QD latitude at 300 km, one every 0.5° of QD longitude, converted to geographic coordinates with [apexpy](https://github.com/aburrell/apexpy). Ordered by longitude, they give the parallel's latitude at any meridian by linear interpolation. That works because every parallel runs steadily eastward: each step moves at least 0.25° east, and the tightest spot is on the 74th magnetic parallel south.
+
+### Outlines
+
+A zone's outline runs east along its southern parallel, back west along its northern one, and closes along its two meridians, so every outline turns counterclockwise, as GeoJSON requires ([RFC 7946, section 3.1.6](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.6)). Its vertices are the traced points between its meridians plus one on every 15° meridian. Neighbors build their shared edge from the same points, so the two copies match exactly, and the 15° vertices are where halves split. A cap's outline runs along its parallel and closes along the pole. Because the 180th meridian is a sector edge, no outline crosses it, so none needs the cut that GeoJSON asks for there ([RFC 7946, section 3.1.9](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.9)).
+
+Coordinates are rounded to 5 decimals, about 1 m; GeoJSON puts 6 decimals at about 10 cm ([RFC 7946, section 11.2](https://www.rfc-editor.org/rfc/rfc7946#section-11.2)).
+
+### Checks
+
+checks.py tests the files before each release. The counts and IDs must be complete and unique, and every outline must turn counterclockwise. Every edge away from the map's border, the 180th meridian and the poles, must appear exactly once in each direction, so neighbors meet with no gap. The areas, in square degrees, must add up to 64,800, the whole 360° by 180° map, so nothing overlaps. And each zone's halves must rebuild exactly its outline.
