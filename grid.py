@@ -47,11 +47,8 @@ def boundary(qd_lat, west, east):
         return [(west, qd_lat), (east, qd_lat)]
     lon, lat = tracks[qd_lat]
     inside = (lon > west) & (lon < east)
-    return [
-        (west, np.interp(west, lon, lat, period=360)),
-        *zip(lon[inside], lat[inside]),
-        (east, np.interp(east, lon, lat, period=360)),
-    ]
+    points = np.union1d(lon[inside], np.arange(west, east + 1, 15))
+    return list(zip(points, np.interp(points, lon, lat, period=360)))
 
 
 def ring(south, north, west, east):
