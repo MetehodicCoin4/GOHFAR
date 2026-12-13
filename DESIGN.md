@@ -98,7 +98,7 @@ Storms reach this belt first among the mid-latitudes. Heating in the auroral zon
 ### Sub-auroral (N4, S4)
 
 Its field lines peak 2.5 to 4.2 Earth radii from Earth's center. That is where the plasmasphere, the dense, cold plasma that rotates with Earth, ends during moderate to strong activity. The foot of its edge, the plasmapause, lies in this belt from midnight to mid-afternoon whenever the highest Kp (the 0 to 9 index of geomagnetic activity) of the previous 24 hours is between 3.1 and 6.7 ([Carpenter and Anderson, 1992](https://doi.org/10.1029/91JA01548)). The mid-latitude trough, a night-time gap in the F layer, forms on about the same field lines ([Yizengaw and Moldwin, 2005](https://doi.org/10.1029/2005GL022854)). At local midnight in winter and at the equinoxes, it lies in this belt from Kp 2.1 to 6.7 ([Köhnlein and Raitt, 1977](https://doi.org/10.1016/0032-0633(77)90069-1)). Shortwave signals that travel along the trough at night often arrive tens of degrees off the great-circle direction, except in summer ([Siddle et al., 2004](https://doi.org/10.1029/2004RS003049)).
-s
+
 When the field is quiet, both features lie a few degrees poleward of 60°. They reach 50° only when Kp nears 7, which happens in about 1% of three-hour periods by [NOAA's storm counts](https://www.spaceweather.gov/noaa-scales-explanation).
 
 ### Auroral (N5, S5)
