@@ -37,8 +37,8 @@ def check(name, count):
     return features
 
 
-zones = check("zones", 110)
-halves = check("halves", 218)
+zones = check("zones", 134)
+halves = check("halves", 266)
 
 for zone in zones:
     own = [half for half in halves if half["properties"]["zone"] == zone["id"]]

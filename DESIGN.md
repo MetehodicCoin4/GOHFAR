@@ -49,7 +49,7 @@ The field drifts, so the shapes are drawn for one epoch, 2025.0. By IGRF-14's fo
 
 ### Longitude stays geographic
 
-Sectors use plain geographic longitude, because the sun, not the field, sets day and night, and broadcast schedules run on clock time. 15° of longitude is one hour of local time. [Sectors](#sectors) explains their widths.
+Sectors use plain geographic longitude, because the sun, not the field, sets day and night, and broadcast schedules run on clock time. 15° of longitude is one hour of local time. [Sectors](#sectors) explains their width.
 
 ## Belts
 
@@ -113,4 +113,4 @@ For shortwave, the oval brings absorption and fading. ITU-R P.533, the ITU's met
 
 Poleward of the oval, most field lines are open: they connect to the solar wind instead of returning to Earth. [Burrell et al. (2020)](https://doi.org/10.5194/angeo-38-481-2020) take 74° as the polar cap's typical edge, about 73.6° in QD at 300 km. Open field lines let energetic particles from the sun straight in, so in solar radiation storms [NOAA](https://www.spaceweather.gov/noaa-scales-explanation) expects degraded HF through the polar regions at level S3 and blackout at S4.
 
-The cap edge can't go above 74°. The geographic South Pole sits at QD -74.76° (2025.0) and moves about 0.014° a year deeper into the cap. With a 75° edge it would fall just outside the southern cap, and all six sectors of the S5 belt would meet there.
+The cap edge can't go above 74°. The geographic South Pole sits at QD -74.76° (2025.0) and moves about 0.014° a year deeper into the cap. With a 75° edge it would fall just outside the southern cap, and all twelve sectors of the S5 belt would meet there.
