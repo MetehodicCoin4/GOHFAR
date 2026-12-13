@@ -144,3 +144,19 @@ Magnetic local time (MLT) orders data by the sun's position in magnetic coordina
 The caps' field lines are mostly open to the solar wind, and the space weather that comes down them, such as the HF blackout of a severe solar radiation storm, covers the polar regions as a whole (see [Cap](#cap-n6-s6)). So there, the hour matters far less than in the belts.
 
 Sectors would also fit the caps badly. They all meet at the geographic pole, but each cap is centered on the magnetic pole, so the geographic pole lies off center, and in the south just inside the cap's edge. Twelve sectors would cut the southern cap into pieces from about 2,200 km² to 2.73 million km², and the northern cap into pieces from 0.42 to 1.72 million km².
+
+## Zones and halves
+
+A zone is the part of one belt inside one sector, bounded by two magnetic parallels and two meridians, and each cap is a zone of its own: **134** zones in all. Together they cover the globe without gaps or overlaps.
+
+### Why zones differ in size
+
+Measured on the WGS84 ellipsoid, zones range from 0.82 to 8.61 million km², and the caps cover 9.70 million km² in the south and 10.07 million in the north. A zone's size depends on how much QD latitude its belt spans, how close together the meridians run at its latitude, and how far the uneven field stretches or squeezes the belt there. The crest belts span 20° of QD latitude, the most of any belt, so their zones average 6.7 million km² in the north and 7.1 million in the south. The largest zone covers most of eastern Brazil, where the southern crest belt stretches across 39° of geographic latitude.
+
+Across all 134, zones average 3.81 million km², against 6.0 million for CIRAF's 85 zones ([ITU-R SM.1413-4](https://www.itu.int/dms_pubrec/itu-r/rec/sm/R-REC-SM.1413-4-201709-I!!PDF-E.pdf)).
+
+### Halves
+
+Each zone splits at its middle meridian into a west and an east half, 15° wide. The split runs only along a meridian, because a split by latitude would cut across the feature its belt holds, while the belt edges were placed to sit between features (see [Belts](#belts)). The caps stay whole (see [Why the caps stay whole](#why-the-caps-stay-whole)).
+
+That makes **264** halves plus the two caps. Each half lies inside one zone, and a zone's two halves fill it exactly.
