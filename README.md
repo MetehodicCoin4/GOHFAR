@@ -2,6 +2,10 @@
 
 **GOHFAR**, short for *Global Open HF Area Reference*, aims to be an open alternative to the ITU's *CIRAF zones*. It divides the whole Earth into zones that follow the structure of the ionosphere, which shapes how shortwave propagates. The magnetic coordinate system is **quasi-dipole (QD)**, defined by Richmond (1995) and computed from [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) with [apexpy](https://github.com/aburrell/apexpy).
 
+![World map of the 134 GOHFAR zones: 13 belts between magnetic parallels, crossed by 12 sectors](maps/zones.png)
+
+*Patterson projection, which enlarges areas toward the poles.*
+
 ## Glossary
 
 - **Magnetic parallel**: a line of constant quasi-dipole magnetic latitude, measured at 300 km and named like a geographic parallel. Magnetic parallels wander across geographic latitudes, because Earth's magnetic field is tilted and uneven.
@@ -67,8 +71,9 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work gohfar python belts.p
 - [`zones.py`](zones.py) draws the 134 zones as polygons in `out/zones.geojson`, each with the [fields](#fields) below.
 - [`halves.py`](halves.py) draws the 264 halves and the 2 caps as polygons in `out/halves.geojson`, each with the same fields plus its own ID and side.
 - [`checks.py`](checks.py) tests the three files: the counts, unique IDs, full coverage without gaps or overlaps, halves that exactly fill their zones, IDs that match their fields, and one IGRF epoch and release version throughout.
+- [`maps.py`](maps.py) draws the world map at the top of this page, [`maps/zones.png`](maps/zones.png), from the files in `out/`, so it runs after the scripts above.
 
-Outputs go to `out/`, which git ignores, as GeoJSON in WGS 84 longitude and latitude.
+Outputs go to `out/`, which git ignores, as GeoJSON in WGS 84 longitude and latitude. The maps go to `maps/`, which git tracks, so this page can show them.
 
 ## Fields
 
@@ -94,3 +99,5 @@ The lines in `out/belts.geojson` carry `qd_lat`, `igrf_epoch` and `release_ver`.
 The code, meaning the `.py` files and the [`Dockerfile`](Dockerfile), is under the [MIT License](LICENSE). Everything else is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the belts, zones and halves, these docs and any maps from this repository. You may use, share and adapt it for any purpose, as long as you credit GOHFAR, link the license and say what you changed.
 
 > *Credit line:* From [GOHFAR](https://github.com/MetehodicCoin4/GOHFAR), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The maps take their land from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, and set their labels in [B612 Mono](https://github.com/polarsys/b612), under the SIL Open Font License 1.1. Neither is stored here: the Dockerfile downloads both into the image.
