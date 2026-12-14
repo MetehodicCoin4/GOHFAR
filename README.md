@@ -2,7 +2,10 @@
 
 **GOHFAR**, short for *Global Open HF Area Reference*, aims to be an open alternative to the ITU's *CIRAF zones*. It divides the whole Earth into zones that follow the structure of the ionosphere, which shapes how shortwave propagates. The magnetic coordinate system is **quasi-dipole (QD)**, defined by Richmond (1995) and computed from [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) with [apexpy](https://github.com/aburrell/apexpy).
 
-![World map of the 134 GOHFAR zones: 13 belts between magnetic parallels, crossed by 12 sectors](maps/zones.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="maps/grid-patterson-dark.png">
+  <img alt="World map of the 134 GOHFAR zones: 13 belts between magnetic parallels, crossed by 12 sectors" src="maps/grid-patterson-light.png">
+</picture>
 
 *Patterson projection, which enlarges areas toward the poles.*
 
@@ -71,9 +74,9 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/work gohfar python belts.p
 - [`zones.py`](zones.py) draws the 134 zones as polygons in `out/zones.geojson`, each with the [fields](#fields) below.
 - [`halves.py`](halves.py) draws the 264 halves and the 2 caps as polygons in `out/halves.geojson`, each with the same fields plus its own ID and side.
 - [`checks.py`](checks.py) tests the three files: the counts, unique IDs, full coverage without gaps or overlaps, halves that exactly fill their zones, IDs that match their fields, and one IGRF epoch and release version throughout.
-- [`maps.py`](maps.py) draws the world map at the top of this page, [`maps/zones.png`](maps/zones.png), from the files in `out/`, so it runs after the scripts above.
+- [`maps.py`](maps.py) draws the maps from the files in `out/`, so it runs after the scripts above. Each map is named for its content, projection and theme, like `grid-patterson-dark.png`, and comes in two sizes: 1760 px wide for these docs and 7040 px wide for display elsewhere, plus a PDF of the light theme.
 
-Outputs go to `out/`, which git ignores, as GeoJSON in WGS 84 longitude and latitude. The maps go to `maps/`, which git tracks, so this page can show them.
+Outputs go to `out/`, which git ignores: the GeoJSON, in WGS 84 longitude and latitude, and the full-size maps. The 1760 px maps go to `maps/`, which git tracks, so this page can show them.
 
 ## Fields
 
