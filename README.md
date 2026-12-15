@@ -34,6 +34,25 @@
 
 Every belt except the equatorial one comes as a mirrored north and south pair, so its counts read north + south.
 
+### Sectors
+
+| Sector | Local mean time | Longitudes |
+| --- | --- | --- |
+| 01 | UTC-12 to UTC-10 | 180° to 150°W |
+| 02 | UTC-10 to UTC-8 | 150°W to 120°W |
+| 03 | UTC-8 to UTC-6 | 120°W to 90°W |
+| 04 | UTC-6 to UTC-4 | 90°W to 60°W |
+| 05 | UTC-4 to UTC-2 | 60°W to 30°W |
+| 06 | UTC-2 to UTC+0 | 30°W to 0° |
+| 07 | UTC+0 to UTC+2 | 0° to 30°E |
+| 08 | UTC+2 to UTC+4 | 30°E to 60°E |
+| 09 | UTC+4 to UTC+6 | 60°E to 90°E |
+| 10 | UTC+6 to UTC+8 | 90°E to 120°E |
+| 11 | UTC+8 to UTC+10 | 120°E to 150°E |
+| 12 | UTC+10 to UTC+12 | 150°E to 180° |
+
+Local mean time follows the sun, as the ionosphere does. Civil time zones follow borders instead, so they can differ from it. Each half covers one of its sector's two hours: W the first and E the second.
+
 ### Zone IDs
 
 A zone's **ID** is its *belt's code* and its *sector's number*, joined by a hyphen.
