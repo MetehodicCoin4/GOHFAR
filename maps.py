@@ -12,11 +12,12 @@ from matplotlib.path import Path as MplPath
 from PIL import Image
 from pyproj import Geod, Transformer
 from shapely import affinity
-from shapely.geometry import Polygon, shape
+from shapely.geometry import LineString, Polygon, shape
 from shapely.ops import polylabel
 
 LAND_FILE = "/usr/local/share/ne_50m_land.geojson"
 FONT_FILE = "/usr/local/share/B612-Regular.ttf"
+BOLD_FILE = "/usr/local/share/B612-Bold.ttf"
 THEMES = {
     "light": dict(paper="white", ink="#111111", hair="#9A9A9A", land="#B5B5B5", foot="#8A8A8A", halo="white"),
     "dark": dict(paper="none", ink="#E6E6E6", hair="#5C5C5C", land="#555555", foot="#808080", halo="#111111"),
@@ -31,8 +32,11 @@ EQUAL_EARTH = "+proj=eqearth +datum=WGS84"
 RIM = 35
 BREAKS = (2, 4, 6, 8)
 GEOD = Geod(ellps="WGS84")
+CENTER = (-30, 20)
+SPHERE = 6371008.8
 
-font_manager.fontManager.addfont(FONT_FILE)
+for path in (FONT_FILE, BOLD_FILE):
+    font_manager.fontManager.addfont(path)
 FONT = font_manager.FontProperties(fname=FONT_FILE).get_name()
 
 
@@ -94,21 +98,31 @@ def coastlines(project, geoms):
     return [project(line.coords) for line in lines]
 
 
-def sector_lines(project, sign=0):
+def sector_edges(sign=0):
     return [
-        project([(lon, lat) for lat in np.linspace(edge_lat(south, lon), edge_lat(north, lon), 50)])
+        [(lon, lat) for lat in np.linspace(edge_lat(south, lon), edge_lat(north, lon), 50)]
         for south, north, _, cap in rows if not cap and (south + north) * sign >= 0
         for _, lon, _ in sectors
     ]
 
 
-def draw_grid(ax, project, colors, sign=0):
+def clip_lines(lines, area):
+    parts = shapely.get_parts(shapely.intersection([LineString(line) for line in lines], area))
+    return [np.asarray(part.coords) for part in parts[shapely.length(parts) > 0]]
+
+
+def draw_grid(ax, project, colors, sign=0, area=None):
     parallels = [
-        project(part) for b in belts if b["properties"]["qd_lat"] * sign >= 0
+        part for b in belts if b["properties"]["qd_lat"] * sign >= 0
         for part in b["geometry"]["coordinates"]
     ]
-    ax.add_collection(LineCollection(sector_lines(project, sign), colors=colors["hair"], linewidths=0.35))
-    ax.add_collection(LineCollection(parallels, colors=colors["ink"], linewidths=0.9, capstyle="round"))
+    meridians = sector_edges(sign)
+    if area is not None:
+        parallels, meridians = clip_lines(parallels, area), clip_lines(meridians, area)
+    ax.add_collection(LineCollection([project(m) for m in meridians], colors=colors["hair"], linewidths=0.35))
+    ax.add_collection(LineCollection(
+        [project(p) for p in parallels], colors=colors["ink"], linewidths=0.9, capstyle="round",
+    ))
 
 
 def add_footer(fig, side, colors):
@@ -285,8 +299,9 @@ def sizes_map(theme):
             MplPath(project(zone_ring(z))), edgecolor=MARK[theme], linewidth=0, **texture,
         ))
     coast = coastlines(project, land)
+    edges = [project(line) for line in sector_edges()]
     ax.add_collection(LineCollection(coast, colors=colors["halo"], linewidths=1.3))
-    ax.add_collection(LineCollection(sector_lines(project), colors=colors["halo"], linewidths=2))
+    ax.add_collection(LineCollection(edges, colors=colors["halo"], linewidths=2))
     ax.add_collection(LineCollection(coast, colors=colors["hair"], linewidths=0.45))
     draw_grid(ax, project, colors)
     ax.plot(*frame.T, color=colors["ink"], linewidth=0.7, clip_on=False)
@@ -316,13 +331,55 @@ def sizes_map(theme):
     return fig
 
 
+def near_side():
+    lon0, lat0 = np.radians(CENTER)
+    lon = np.linspace(-180, 180, 1441)
+    a, b = np.sin(lat0), np.cos(lat0) * np.cos(np.radians(lon) - lon0)
+    lat = np.degrees(np.arcsin(np.sin(np.radians(0.01)) / np.hypot(a, b)) - np.arctan2(b, a))
+    return Polygon([*zip(lon, lat), (180, 90), (-180, 90)])
+
+
+def globe(ax, theme):
+    colors = THEMES[theme]
+    project = projection(f"+proj=ortho +lon_0={CENTER[0]} +lat_0={CENTER[1]} +R={SPHERE}")
+    near = near_side()
+    ax.set_xlim(-SPHERE, SPHERE)
+    ax.set_ylim(-SPHERE, SPHERE)
+    ax.set_axis_off()
+    shown = shapely.intersection(land, near)
+    shown = shapely.orient_polygons(shown[shapely.area(shown) > 0])
+    ax.add_patch(PathPatch(
+        land_outline(project, shown), facecolor="none", edgecolor=colors["land"], linewidth=0,
+        hatch="......", hatch_linewidth=0.45,
+    ))
+    ax.add_collection(LineCollection(coastlines(project, shown), colors=colors["land"], linewidths=0.3))
+    draw_grid(ax, project, colors, area=near)
+    ax.add_patch(Circle(
+        (0, 0), SPHERE, facecolor="none", edgecolor=colors["ink"], linewidth=0.7, clip_on=False,
+    ))
+
+
+def preview_card():
+    colors = THEMES["dark"]
+    width, height, size, margin = 6.4, 3.2, 2.8, 0.2
+    free = width - margin - size
+    fig = Figure(figsize=(width, height), facecolor=colors["halo"], dpi=max(DPI.values()))
+    globe(fig.add_axes((free / width, margin / height, size / width, size / height)), "dark")
+    text = dict(family=FONT, color=colors["ink"], ha="center")
+    x = free / 2 / width
+    fig.text(x, 1.78 / height, "GOHFAR", fontsize=48, weight="bold", **text)
+    fig.text(x, 1.3 / height, "Global Open", fontsize=21.7, **text)
+    fig.text(x, 0.91 / height, "HF Area Reference", fontsize=21.7, **text)
+    return fig
+
+
 def save(fig, name, theme):
     canvas = FigureCanvasAgg(fig)
     for folder, dpi in DPI.items():
         fig.set_dpi(dpi)
         canvas.draw()
         pixels = np.asarray(canvas.buffer_rgba())
-        gray = pixels[:, :, [0, 3]] if THEMES[theme]["paper"] == "none" else pixels[:, :, 0]
+        gray = pixels[:, :, [0, 3]] if fig.get_facecolor()[3] < 1 else pixels[:, :, 0]
         Path(folder).mkdir(parents=True, exist_ok=True)
         Image.fromarray(gray).save(f"{folder}/{name}-{theme}.png")
     if theme == "light":
@@ -336,3 +393,4 @@ for theme in THEMES:
     save(polar_map(theme, (1,)), "n6-laea", theme)
     save(polar_map(theme, (-1,)), "s6-laea", theme)
     save(sizes_map(theme), "sizes-eqearth", theme)
+save(preview_card(), "preview-ortho", "dark")

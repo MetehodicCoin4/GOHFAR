@@ -32,6 +32,10 @@ ADD --chmod=644 --checksum=sha256:139dce659100a83bf95b48474696e448bee95631ef84fd
     https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/b612/B612-Regular.ttf \
     /usr/local/share/B612-Regular.ttf
 
+ADD --chmod=644 --checksum=sha256:91749541ac7b2c328b58832b7e2c4df809d7e2ba38d62a3a5aa3f8e38b271814 \
+    https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/b612/B612-Bold.ttf \
+    /usr/local/share/B612-Bold.ttf
+
 ENV MPLCONFIGDIR=/tmp/matplotlib
 
 WORKDIR /work
