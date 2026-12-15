@@ -118,6 +118,7 @@ The cap edge can't go above 74°. The geographic South Pole sits at QD -74.76° 
 ## Sectors
 
 Sectors cut the belts along meridians, so each holds a fixed range of local time (see [Longitude stays geographic](#longitude-stays-geographic)). Every belt except the caps has **12 sectors of 30°**, two hours of local time each, with edges on every 30th meridian from the 180th. That makes 132 zones, plus the two caps.
+The README's [Sectors table](README.md#sectors) gives each one's local mean time and longitudes.
 
 ### Why two hours
 
