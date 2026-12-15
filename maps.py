@@ -7,10 +7,10 @@ from matplotlib import font_manager, patheffects
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import LineCollection
 from matplotlib.figure import Figure
-from matplotlib.patches import Circle, PathPatch
+from matplotlib.patches import Circle, PathPatch, Rectangle
 from matplotlib.path import Path as MplPath
 from PIL import Image
-from pyproj import Transformer
+from pyproj import Geod, Transformer
 from shapely import affinity
 from shapely.geometry import Polygon, shape
 from shapely.ops import polylabel
@@ -22,11 +22,15 @@ THEMES = {
     "dark": dict(paper="none", ink="#E6E6E6", hair="#5C5C5C", land="#555555", foot="#808080", halo="#111111"),
 }
 MARK = {"light": "#6A6A6A", "dark": "#8A8A8A"}
+FILL = {"light": "#BDBDBD", "dark": "#575757"}
 DPI = {"maps": 200, "out/maps": 800}
 SEP = "  \N{MIDDLE DOT}  "
 WIDTH_IN = 8.8
 PATTERSON = "+proj=patterson +datum=WGS84"
+EQUAL_EARTH = "+proj=eqearth +datum=WGS84"
 RIM = 35
+BREAKS = (2, 4, 6, 8)
+GEOD = Geod(ellps="WGS84")
 
 font_manager.fontManager.addfont(FONT_FILE)
 FONT = font_manager.FontProperties(fname=FONT_FILE).get_name()
@@ -48,6 +52,10 @@ props = [z["properties"] for z in zones]
 rows = sorted({(p["qd_lat_south"], p["qd_lat_north"], p["belt_code"], p["sector_num"] is None) for p in props})
 sectors = sorted({(p["sector_num"], p["lon_west"], p["lon_east"]) for p in props if p["sector_num"]})
 tracks = {b["properties"]["qd_lat"]: track(b) for b in belts}
+
+
+def zone_ring(z):
+    return shapely.segmentize(shape(z["geometry"]), 0.25).exterior.coords
 
 
 def edge_lat(qd_lat, lon):
@@ -86,31 +94,35 @@ def coastlines(project, geoms):
     return [project(line.coords) for line in lines]
 
 
-def draw_grid(ax, project, colors, sign=0):
-    meridians = [
+def sector_lines(project, sign=0):
+    return [
         project([(lon, lat) for lat in np.linspace(edge_lat(south, lon), edge_lat(north, lon), 50)])
         for south, north, _, cap in rows if not cap and (south + north) * sign >= 0
         for _, lon, _ in sectors
     ]
+
+
+def draw_grid(ax, project, colors, sign=0):
     parallels = [
         project(part) for b in belts if b["properties"]["qd_lat"] * sign >= 0
         for part in b["geometry"]["coordinates"]
     ]
-    ax.add_collection(LineCollection(meridians, colors=colors["hair"], linewidths=0.35))
+    ax.add_collection(LineCollection(sector_lines(project, sign), colors=colors["hair"], linewidths=0.35))
     ax.add_collection(LineCollection(parallels, colors=colors["ink"], linewidths=0.9, capstyle="round"))
 
 
-def add_footer(fig, side, height, colors):
+def add_footer(fig, side, colors):
     release, epoch = props[0]["release_ver"], props[0]["igrf_epoch"]
     footer = SEP.join(["GOHFAR", f"IGRF Epoch {epoch:g}", f"Version {release}", "CC BY 4.0"])
     fig.text(
-        side / WIDTH_IN, 0.13 / height, footer, fontsize=6.5, family=FONT, color=colors["foot"], va="center",
+        side / WIDTH_IN, 0.13 / fig.get_figheight(), footer, fontsize=6.5, family=FONT, color=colors["foot"],
+        va="center",
     )
 
 
-def label_style(colors):
+def label_style(colors, size=7):
     return dict(
-        fontsize=7, family=FONT, color=colors["ink"], ha="center", va="center", rotation_mode="anchor",
+        fontsize=size, family=FONT, color=colors["ink"], ha="center", va="center", rotation_mode="anchor",
         path_effects=[patheffects.withStroke(linewidth=1.8, foreground=colors["halo"])],
     )
 
@@ -122,10 +134,10 @@ def upright(direction):
 def sector_label(ax, project, renderer, z, style):
     p = z["properties"]
     south, north = p["qd_lat_south"], p["qd_lat_north"]
-    area = Polygon(project(z["geometry"]["coordinates"][0]))
-    lon = (p["lon_west"] + p["lon_east"]) / 2
-    mid = project([(x, (edge_lat(south, x) + edge_lat(north, x)) / 2) for x in lon + np.array([-7.5, 0, 7.5])])
-    outer, inner = project([(lon, edge_lat(q, lon)) for q in sorted((south, north), key=abs)])
+    area = Polygon(project(zone_ring(z)))
+    lons = (p["lon_west"] + p["lon_east"]) / 2 + np.array([-7.5, 0, 7.5])
+    mid = sum(project([(x, edge_lat(q, x)) for x in lons]) for q in (south, north)) / 2
+    outer, inner = project([(lons[1], edge_lat(q, lons[1])) for q in sorted((south, north), key=abs)])
     along = (inner - outer) / np.hypot(*(inner - outer))
     label = ax.text(*mid[1], z["id"], **style)
     (x0, y0), (x1, y1) = ax.transData.inverted().transform(label.get_window_extent(renderer))
@@ -133,7 +145,7 @@ def sector_label(ax, project, renderer, z, style):
     for center, angle in (
         (mid[1], 0),
         (mid[1], upright(mid[2] - mid[0])),
-        (outer + along * (w / 2 + h / 4), upright(along)),
+        (outer + along * (w + h) / 2, upright(along)),
     ):
         box = affinity.rotate(shapely.box(-w / 2, -h / 2, w / 2, h / 2), angle, origin=(0, 0))
         if area.contains(affinity.translate(box, *center)):
@@ -142,27 +154,31 @@ def sector_label(ax, project, renderer, z, style):
     label.set_rotation(angle)
 
 
-def world_map(proj, theme, side, top):
-    colors = THEMES[theme]
+def world_axes(proj, theme, side, top, bottom):
     project = projection(proj)
     frame = border(project)
     (x0, y0), (x1, y1) = frame.min(axis=0), frame.max(axis=0)
-    bottom = 0.32
     map_w = WIDTH_IN - 2 * side
     map_h = map_w * (y1 - y0) / (x1 - x0)
     height = map_h + top + bottom
-    fig = Figure(figsize=(WIDTH_IN, height), facecolor=colors["paper"])
+    fig = Figure(figsize=(WIDTH_IN, height), facecolor=THEMES[theme]["paper"], dpi=max(DPI.values()))
     ax = fig.add_axes((side / WIDTH_IN, bottom / height, map_w / WIDTH_IN, map_h / height))
     ax.set_xlim(x0, x1)
     ax.set_ylim(y0, y1)
     ax.set_axis_off()
+    return fig, ax, project, frame
+
+
+def world_map(proj, theme, side, top):
+    colors = THEMES[theme]
+    fig, ax, project, frame = world_axes(proj, theme, side, top, bottom=0.32)
     ax.add_patch(PathPatch(
         land_outline(project), facecolor="none", edgecolor=colors["land"], linewidth=0.3,
         hatch="......", hatch_linewidth=0.45,
     ))
     draw_grid(ax, project, colors)
     ax.plot(*frame.T, color=colors["ink"], linewidth=0.7, clip_on=False)
-    add_footer(fig, side, height, colors)
+    add_footer(fig, side, colors)
     return fig, ax, project
 
 
@@ -188,7 +204,7 @@ def zones_map(proj, theme):
     style = label_style(THEMES[theme])
     for z in zones:
         if z["properties"]["sector_num"] is None:
-            point = polylabel(Polygon(project(z["geometry"]["coordinates"][0])), tolerance=1000)
+            point = polylabel(Polygon(project(zone_ring(z))), tolerance=1000)
             ax.text(point.x, point.y, z["id"], **style)
         else:
             sector_label(ax, project, renderer, z, style)
@@ -240,14 +256,63 @@ def polar_map(theme, signs):
     side, gap, top, bottom = 0.12, 0.3, 0.12, 0.32
     size = (WIDTH_IN - 2 * side - gap * (len(signs) - 1)) / len(signs)
     height = size + top + bottom
-    fig = Figure(figsize=(WIDTH_IN, height), facecolor=colors["paper"])
+    fig = Figure(figsize=(WIDTH_IN, height), facecolor=colors["paper"], dpi=max(DPI.values()))
     renderer = FigureCanvasAgg(fig).get_renderer()
     style = label_style(colors)
     for i, sign in enumerate(signs):
         left = side + i * (size + gap)
         ax = fig.add_axes((left / WIDTH_IN, bottom / height, size / WIDTH_IN, size / height))
         polar_view(ax, sign, theme, renderer, style)
-    add_footer(fig, side, height, colors)
+    add_footer(fig, side, colors)
+    return fig
+
+
+def sizes_map(theme):
+    colors = THEMES[theme]
+    side = 0.12
+    fig, ax, project, frame = world_axes(EQUAL_EARTH, theme, side, top=0.12, bottom=0.62)
+    textures = [
+        dict(facecolor="none"),
+        dict(facecolor="none", hatch="//", hatch_linewidth=0.5),
+        dict(facecolor="none", hatch="xx", hatch_linewidth=0.5),
+        dict(facecolor="none", hatch="......", hatch_linewidth=0.9),
+        dict(facecolor=FILL[theme]),
+    ]
+    for z in zones:
+        size = abs(GEOD.geometry_area_perimeter(shape(z["geometry"]))[0]) / 1e12
+        texture = textures[sum(size >= b for b in BREAKS)]
+        ax.add_patch(PathPatch(
+            MplPath(project(zone_ring(z))), edgecolor=MARK[theme], linewidth=0, **texture,
+        ))
+    coast = coastlines(project, land)
+    ax.add_collection(LineCollection(coast, colors=colors["halo"], linewidths=1.3))
+    ax.add_collection(LineCollection(sector_lines(project), colors=colors["halo"], linewidths=2))
+    ax.add_collection(LineCollection(coast, colors=colors["hair"], linewidths=0.45))
+    draw_grid(ax, project, colors)
+    ax.plot(*frame.T, color=colors["ink"], linewidth=0.7, clip_on=False)
+    renderer = FigureCanvasAgg(fig).get_renderer()
+    style = label_style(colors, 4.5)
+    for z in zones:
+        if z["properties"]["sector_num"] is None:
+            point = polylabel(Polygon(project(zone_ring(z))), tolerance=1000)
+            ax.text(point.x, point.y, z["id"], **style)
+        else:
+            sector_label(ax, project, renderer, z, style)
+    height = fig.get_figheight()
+    names = [f"under {BREAKS[0]}"]
+    names += [f"{a}\N{EN DASH}{b}" for a, b in zip(BREAKS, BREAKS[1:])]
+    names += [f"{BREAKS[-1]} and over"]
+    legend = dict(fontsize=6.5, family=FONT, color=colors["ink"], va="center")
+    y, w, h = 0.36, 0.3, 0.18
+    fig.text(side / WIDTH_IN, (y + h / 2) / height, "Zone area, million km\N{SUPERSCRIPT TWO}", **legend)
+    outline = dict(facecolor="none", edgecolor=colors["ink"], linewidth=0.5)
+    for i, (texture, name) in enumerate(zip(textures, names)):
+        x = side + 1.75 + i * 1.3
+        for box in (dict(edgecolor=MARK[theme], linewidth=0, **texture), outline):
+            corner = (x / WIDTH_IN, y / height)
+            fig.add_artist(Rectangle(corner, w / WIDTH_IN, h / height, transform=fig.transFigure, **box))
+        fig.text((x + w + 0.08) / WIDTH_IN, (y + h / 2) / height, name, **legend)
+    add_footer(fig, side, colors)
     return fig
 
 
@@ -270,3 +335,4 @@ for theme in THEMES:
     save(polar_map(theme, (1, -1)), "caps-laea", theme)
     save(polar_map(theme, (1,)), "n6-laea", theme)
     save(polar_map(theme, (-1,)), "s6-laea", theme)
+    save(sizes_map(theme), "sizes-eqearth", theme)

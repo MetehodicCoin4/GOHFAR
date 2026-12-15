@@ -160,6 +160,13 @@ Measured on the WGS84 ellipsoid, zones range from 0.82 to 8.61 million km², and
 
 Across all 134, zones average 3.81 million km², against 6.0 million for CIRAF's 85 zones ([ITU-R SM.1413-4](https://www.itu.int/rec/R-REC-SM.1413/en)).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="maps/sizes-eqearth-dark.png">
+  <img alt="World map of the 134 GOHFAR zones, each textured by its area, from blank for the smallest to solid gray for the largest, with their IDs" src="maps/sizes-eqearth-light.png">
+</picture>
+
+*Equal Earth projection, which keeps areas true but distorts shapes toward the poles.*
+
 ### Halves
 
 Each zone splits at its middle meridian into a west and an east half, 15° wide. The split runs only along a meridian, because a split by latitude would cut across the feature its belt holds, while the belt edges were placed to sit between features (see [Belts](#belts)). The caps stay whole (see [Why the caps stay whole](#why-the-caps-stay-whole)).
