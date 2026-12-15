@@ -10,6 +10,7 @@ from shapely.ops import polylabel
 
 GPKG = Path("out/gohfar.gpkg")
 KMZ = Path("out/gohfar.kmz")
+SHAPEFILE = Path("out/shapefile")
 REPO = "https://github.com/MetehodicCoin4/GOHFAR"
 STYLE_TABLE = {
     "geometry": "None",
@@ -121,14 +122,20 @@ def folder(name, items, hidden=False):
 
 
 GPKG.unlink(missing_ok=True)
+SHAPEFILE.mkdir(exist_ok=True)
 for name in ("zones", "halves", "belts"):
     with fiona.open(f"out/{name}.geojson") as src:
-        schema = src.schema
-        schema["properties"].pop("id", None)
-        fields = schema["properties"]
-        with fiona.open(GPKG, "w", driver="GPKG", layer=name, schema=schema, crs=src.crs) as dst:
+        fields = {k: v for k, v in src.schema["properties"].items() if k != "id"}
+        full = {"geometry": src.schema["geometry"], "properties": fields}
+        short = {"geometry": src.schema["geometry"], "properties": {k[:10]: v for k, v in fields.items()}}
+        with (
+            fiona.open(GPKG, "w", driver="GPKG", layer=name, schema=full, crs=src.crs) as gpkg,
+            fiona.open(SHAPEFILE / f"{name}.shp", "w", schema=short, crs=src.crs, encoding="utf-8") as shp,
+        ):
             for f in src:
-                dst.write({"geometry": f.geometry, "properties": {k: f.properties[k] for k in fields}})
+                values = {k: f.properties[k] for k in fields}
+                gpkg.write({"geometry": f.geometry, "properties": values})
+                shp.write({"geometry": f.geometry, "properties": {k[:10]: v for k, v in values.items()}})
 
 with fiona.open(GPKG, "w", driver="GPKG", layer="layer_styles", schema=STYLE_TABLE, FID="id") as dst:
     for name in ("zones", "halves", "belts"):
