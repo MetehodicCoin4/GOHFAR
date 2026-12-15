@@ -2,6 +2,8 @@
 
 **GOHFAR**, short for *Global Open HF Area Reference*, aims to be an open alternative to the ITU's *CIRAF zones*. It divides the whole Earth into zones that follow the structure of the ionosphere, which shapes how shortwave propagates. The magnetic coordinate system is **quasi-dipole (QD)**, defined by Richmond (1995) and computed from [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) with [apexpy](https://github.com/aburrell/apexpy).
 
+[DESIGN.md](DESIGN.md) explains every decision behind this project, with sources.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="maps/grid-patterson-dark.png">
   <img alt="World map of the 134 GOHFAR zones: 13 belts between magnetic parallels, crossed by 12 sectors" src="maps/grid-patterson-light.png">
