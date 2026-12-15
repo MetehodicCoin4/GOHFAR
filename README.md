@@ -129,4 +129,4 @@ The code, meaning the `.py` files and the [`Dockerfile`](Dockerfile), is under t
 
 > *Credit line:* From [GOHFAR](https://github.com/MetehodicCoin4/GOHFAR), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-The maps take their land from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, and set their labels in [B612 Mono](https://github.com/polarsys/b612), under the SIL Open Font License 1.1. Neither is stored here: the Dockerfile downloads both into the image.
+The maps take their land from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, and set their text in [B612](https://github.com/polarsys/b612), under the SIL Open Font License 1.1. Neither is stored here: the Dockerfile downloads both into the image.

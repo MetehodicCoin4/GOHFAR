@@ -28,9 +28,9 @@ ADD --chmod=644 --checksum=sha256:e874b27a51d146452be360cafb3cc50c86001074a67d53
     https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_land.geojson \
     /usr/local/share/ne_50m_land.geojson
 
-ADD --chmod=644 --checksum=sha256:b98cb96cc8a6206dae08c063d60902df7e6d40f86139ebdb97256704253c9c69 \
-    https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/b612mono/B612Mono-Regular.ttf \
-    /usr/local/share/B612Mono-Regular.ttf
+ADD --chmod=644 --checksum=sha256:139dce659100a83bf95b48474696e448bee95631ef84fd3d0437ced2bf33cf73 \
+    https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/b612/B612-Regular.ttf \
+    /usr/local/share/B612-Regular.ttf
 
 ENV MPLCONFIGDIR=/tmp/matplotlib
 

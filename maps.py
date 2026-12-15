@@ -16,7 +16,7 @@ from shapely.geometry import Polygon, shape
 from shapely.ops import polylabel
 
 LAND_FILE = "/usr/local/share/ne_50m_land.geojson"
-FONT_FILE = "/usr/local/share/B612Mono-Regular.ttf"
+FONT_FILE = "/usr/local/share/B612-Regular.ttf"
 THEMES = {
     "light": dict(paper="white", ink="#111111", hair="#9A9A9A", land="#B5B5B5", foot="#8A8A8A", halo="white"),
     "dark": dict(paper="none", ink="#E6E6E6", hair="#5C5C5C", land="#555555", foot="#808080", halo="#111111"),
