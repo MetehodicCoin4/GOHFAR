@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
-from matplotlib import font_manager
+from matplotlib import font_manager, patheffects
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import LineCollection
 from matplotlib.figure import Figure
@@ -11,17 +11,19 @@ from matplotlib.patches import PathPatch
 from matplotlib.path import Path as MplPath
 from PIL import Image
 from pyproj import Transformer
-from shapely.geometry import shape
+from shapely.geometry import Polygon, shape
+from shapely.ops import polylabel
 
 LAND_FILE = "/usr/local/share/ne_50m_land.geojson"
 FONT_FILE = "/usr/local/share/B612Mono-Regular.ttf"
 THEMES = {
-    "light": dict(paper="white", ink="#111111", hair="#9A9A9A", land="#B5B5B5", foot="#8A8A8A"),
-    "dark": dict(paper="none", ink="#E6E6E6", hair="#5C5C5C", land="#555555", foot="#808080"),
+    "light": dict(paper="white", ink="#111111", hair="#9A9A9A", land="#B5B5B5", foot="#8A8A8A", halo="white"),
+    "dark": dict(paper="none", ink="#E6E6E6", hair="#5C5C5C", land="#555555", foot="#808080", halo="#111111"),
 }
 DPI = {"maps": 200, "out/maps": 800}
 SEP = "  \N{MIDDLE DOT}  "
 WIDTH_IN = 8.8
+PATTERSON = "+proj=patterson +datum=WGS84"
 
 font_manager.fontManager.addfont(FONT_FILE)
 FONT = font_manager.FontProperties(fname=FONT_FILE).get_name()
@@ -75,12 +77,12 @@ def land_outline(project):
     return MplPath(np.concatenate(rings), np.concatenate(codes))
 
 
-def grid_map(proj, theme):
+def world_map(proj, theme, side, top):
     colors = THEMES[theme]
     project = projection(proj)
     frame = border(project)
     (x0, y0), (x1, y1) = frame.min(axis=0), frame.max(axis=0)
-    side, top, bottom = 0.34, 0.3, 0.32
+    bottom = 0.32
     map_w = WIDTH_IN - 2 * side
     map_h = map_w * (y1 - y0) / (x1 - x0)
     height = map_h + top + bottom
@@ -102,6 +104,17 @@ def grid_map(proj, theme):
     ax.add_collection(LineCollection(meridians, colors=colors["hair"], linewidths=0.35))
     ax.add_collection(LineCollection(parallels, colors=colors["ink"], linewidths=0.9, capstyle="round"))
     ax.plot(*frame.T, color=colors["ink"], linewidth=0.7, clip_on=False)
+    release, epoch = props[0]["release_ver"], props[0]["igrf_epoch"]
+    footer = SEP.join(["GOHFAR", f"IGRF Epoch {epoch:g}", f"Version {release}", "CC BY 4.0"])
+    fig.text(
+        side / WIDTH_IN, 0.13 / height, footer, fontsize=6.5, family=FONT, color=colors["foot"], va="center",
+    )
+    return fig, ax, project
+
+
+def grid_map(proj, theme):
+    fig, ax, project = world_map(proj, theme, side=0.34, top=0.3)
+    colors = THEMES[theme]
     label = dict(
         fontsize=7.5, family=FONT, color=colors["ink"], textcoords="offset points", annotation_clip=False,
     )
@@ -112,11 +125,32 @@ def grid_map(proj, theme):
         for lon, dx, ha in ((-180, -6, "right"), (180, 6, "left")):
             point = project([(lon, (edge_lat(south, lon) + edge_lat(north, lon)) / 2)])[0]
             ax.annotate(code, point, xytext=(dx, 0), ha=ha, va="center", **label)
-    release, epoch = props[0]["release_ver"], props[0]["igrf_epoch"]
-    footer = SEP.join(["GOHFAR", f"IGRF Epoch {epoch:g}", f"Version {release}", "CC BY 4.0"])
-    fig.text(
-        side / WIDTH_IN, 0.13 / height, footer, fontsize=6.5, family=FONT, color=colors["foot"], va="center",
+    return fig
+
+
+def zones_map(proj, theme):
+    fig, ax, project = world_map(proj, theme, side=0.12, top=0.12)
+    colors = THEMES[theme]
+    renderer = FigureCanvasAgg(fig).get_renderer()
+    style = dict(
+        fontsize=7, family=FONT, color=colors["ink"], ha="center", va="center", rotation_mode="anchor",
+        path_effects=[patheffects.withStroke(linewidth=1.8, foreground=colors["halo"])],
     )
+    for z in zones:
+        p = z["properties"]
+        south, north = p["qd_lat_south"], p["qd_lat_north"]
+        area = Polygon(project(z["geometry"]["coordinates"][0]))
+        if p["sector_num"] is None:
+            point = polylabel(area, tolerance=1000)
+            ax.text(point.x, point.y, z["id"], **style)
+            continue
+        lons = (p["lon_west"] + p["lon_east"]) / 2 + np.array([-7.5, 0, 7.5])
+        mid = project([(lon, (edge_lat(south, lon) + edge_lat(north, lon)) / 2) for lon in lons])
+        label = ax.text(*mid[1], z["id"], **style)
+        corners = ax.transData.inverted().transform(label.get_window_extent(renderer))
+        if not area.contains(shapely.box(*corners.ravel())):
+            dx, dy = mid[2] - mid[0]
+            label.set_rotation(np.degrees(np.arctan2(dy, dx)))
     return fig
 
 
@@ -134,4 +168,5 @@ def save(fig, name, theme):
 
 
 for theme in THEMES:
-    save(grid_map("+proj=patterson +datum=WGS84", theme), "grid-patterson", theme)
+    save(grid_map(PATTERSON, theme), "grid-patterson", theme)
+    save(zones_map(PATTERSON, theme), "zones-patterson", theme)

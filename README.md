@@ -67,6 +67,13 @@ A zone's **ID** is its *belt's code* and its *sector's number*, joined by a hyph
 
 > *Example:* Paris is in **N3-07**. Quito, almost on the geographic equator, is in **N1-04**, because the magnetic equator passes about 11° south of it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="maps/zones-patterson-dark.png">
+  <img alt="World map of the 134 GOHFAR zones, each labeled with its ID" src="maps/zones-patterson-light.png">
+</picture>
+
+*Every zone's ID, in the same projection as the map at the top.*
+
 ## Build
 
 Needs Docker. The image is defined in the [Dockerfile](Dockerfile).
