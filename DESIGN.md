@@ -115,6 +115,13 @@ Poleward of the oval, most field lines are open: they connect to the solar wind 
 
 The cap edge can't go above 74°. The geographic South Pole sits at QD -74.76° (2025.0) and moves about 0.014° a year deeper into the cap. With a 75° edge it would fall just outside the southern cap, and all twelve sectors of the S5 belt would meet there.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="maps/caps-laea-dark.png">
+  <img alt="Two polar maps, north and south, with the caps N6 and S6 hatched and the zones around them labeled with their IDs" src="maps/caps-laea-light.png">
+</picture>
+
+*Lambert azimuthal equal-area projection, which keeps areas true, from each pole out to 35° latitude. Hatching marks the caps, and crosses mark the geographic poles.*
+
 ## Sectors
 
 Sectors cut the belts along meridians, so each holds a fixed range of local time (see [Longitude stays geographic](#longitude-stays-geographic)). Every belt except the caps has **12 sectors of 30°**, two hours of local time each, with edges on every 30th meridian from the 180th. That makes 132 zones, plus the two caps.

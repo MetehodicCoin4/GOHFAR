@@ -7,10 +7,11 @@ from matplotlib import font_manager, patheffects
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import LineCollection
 from matplotlib.figure import Figure
-from matplotlib.patches import PathPatch
+from matplotlib.patches import Circle, PathPatch
 from matplotlib.path import Path as MplPath
 from PIL import Image
 from pyproj import Transformer
+from shapely import affinity
 from shapely.geometry import Polygon, shape
 from shapely.ops import polylabel
 
@@ -20,10 +21,12 @@ THEMES = {
     "light": dict(paper="white", ink="#111111", hair="#9A9A9A", land="#B5B5B5", foot="#8A8A8A", halo="white"),
     "dark": dict(paper="none", ink="#E6E6E6", hair="#5C5C5C", land="#555555", foot="#808080", halo="#111111"),
 }
+MARK = {"light": "#6A6A6A", "dark": "#8A8A8A"}
 DPI = {"maps": 200, "out/maps": 800}
 SEP = "  \N{MIDDLE DOT}  "
 WIDTH_IN = 8.8
 PATTERSON = "+proj=patterson +datum=WGS84"
+RIM = 35
 
 font_manager.fontManager.addfont(FONT_FILE)
 FONT = font_manager.FontProperties(fname=FONT_FILE).get_name()
@@ -70,11 +73,73 @@ def border(project, steps=721):
     ]))
 
 
-def land_outline(project):
-    parts = shapely.get_parts(land)
+def land_outline(project, geoms=land):
+    parts = shapely.get_parts(geoms)
     rings = [project(ring.coords) for part in parts for ring in [part.exterior, *part.interiors]]
     codes = [[MplPath.MOVETO] + [MplPath.LINETO] * (len(ring) - 2) + [MplPath.CLOSEPOLY] for ring in rings]
     return MplPath(np.concatenate(rings), np.concatenate(codes))
+
+
+def coastlines(project, geoms):
+    inside = shapely.box(-180 + 1e-6, -90 + 1e-6, 180 - 1e-6, 90 - 1e-6)
+    lines = shapely.get_parts(shapely.intersection(shapely.boundary(geoms), inside))
+    return [project(line.coords) for line in lines]
+
+
+def draw_grid(ax, project, colors, sign=0):
+    meridians = [
+        project([(lon, lat) for lat in np.linspace(edge_lat(south, lon), edge_lat(north, lon), 50)])
+        for south, north, _, cap in rows if not cap and (south + north) * sign >= 0
+        for _, lon, _ in sectors
+    ]
+    parallels = [
+        project(part) for b in belts if b["properties"]["qd_lat"] * sign >= 0
+        for part in b["geometry"]["coordinates"]
+    ]
+    ax.add_collection(LineCollection(meridians, colors=colors["hair"], linewidths=0.35))
+    ax.add_collection(LineCollection(parallels, colors=colors["ink"], linewidths=0.9, capstyle="round"))
+
+
+def add_footer(fig, side, height, colors):
+    release, epoch = props[0]["release_ver"], props[0]["igrf_epoch"]
+    footer = SEP.join(["GOHFAR", f"IGRF Epoch {epoch:g}", f"Version {release}", "CC BY 4.0"])
+    fig.text(
+        side / WIDTH_IN, 0.13 / height, footer, fontsize=6.5, family=FONT, color=colors["foot"], va="center",
+    )
+
+
+def label_style(colors):
+    return dict(
+        fontsize=7, family=FONT, color=colors["ink"], ha="center", va="center", rotation_mode="anchor",
+        path_effects=[patheffects.withStroke(linewidth=1.8, foreground=colors["halo"])],
+    )
+
+
+def upright(direction):
+    return 90 - (90 - np.degrees(np.arctan2(direction[1], direction[0]))) % 180
+
+
+def sector_label(ax, project, renderer, z, style):
+    p = z["properties"]
+    south, north = p["qd_lat_south"], p["qd_lat_north"]
+    area = Polygon(project(z["geometry"]["coordinates"][0]))
+    lon = (p["lon_west"] + p["lon_east"]) / 2
+    mid = project([(x, (edge_lat(south, x) + edge_lat(north, x)) / 2) for x in lon + np.array([-7.5, 0, 7.5])])
+    outer, inner = project([(lon, edge_lat(q, lon)) for q in sorted((south, north), key=abs)])
+    along = (inner - outer) / np.hypot(*(inner - outer))
+    label = ax.text(*mid[1], z["id"], **style)
+    (x0, y0), (x1, y1) = ax.transData.inverted().transform(label.get_window_extent(renderer))
+    w, h = x1 - x0, y1 - y0
+    for center, angle in (
+        (mid[1], 0),
+        (mid[1], upright(mid[2] - mid[0])),
+        (outer + along * (w / 2 + h / 4), upright(along)),
+    ):
+        box = affinity.rotate(shapely.box(-w / 2, -h / 2, w / 2, h / 2), angle, origin=(0, 0))
+        if area.contains(affinity.translate(box, *center)):
+            break
+    label.set_position(center)
+    label.set_rotation(angle)
 
 
 def world_map(proj, theme, side, top):
@@ -95,20 +160,9 @@ def world_map(proj, theme, side, top):
         land_outline(project), facecolor="none", edgecolor=colors["land"], linewidth=0.3,
         hatch="......", hatch_linewidth=0.45,
     ))
-    meridians = [
-        project([(lon, lat) for lat in np.linspace(edge_lat(south, lon), edge_lat(north, lon), 50)])
-        for south, north, _, cap in rows if not cap
-        for _, lon, _ in sectors
-    ]
-    parallels = [project(part) for b in belts for part in b["geometry"]["coordinates"]]
-    ax.add_collection(LineCollection(meridians, colors=colors["hair"], linewidths=0.35))
-    ax.add_collection(LineCollection(parallels, colors=colors["ink"], linewidths=0.9, capstyle="round"))
+    draw_grid(ax, project, colors)
     ax.plot(*frame.T, color=colors["ink"], linewidth=0.7, clip_on=False)
-    release, epoch = props[0]["release_ver"], props[0]["igrf_epoch"]
-    footer = SEP.join(["GOHFAR", f"IGRF Epoch {epoch:g}", f"Version {release}", "CC BY 4.0"])
-    fig.text(
-        side / WIDTH_IN, 0.13 / height, footer, fontsize=6.5, family=FONT, color=colors["foot"], va="center",
-    )
+    add_footer(fig, side, height, colors)
     return fig, ax, project
 
 
@@ -130,27 +184,70 @@ def grid_map(proj, theme):
 
 def zones_map(proj, theme):
     fig, ax, project = world_map(proj, theme, side=0.12, top=0.12)
-    colors = THEMES[theme]
     renderer = FigureCanvasAgg(fig).get_renderer()
-    style = dict(
-        fontsize=7, family=FONT, color=colors["ink"], ha="center", va="center", rotation_mode="anchor",
-        path_effects=[patheffects.withStroke(linewidth=1.8, foreground=colors["halo"])],
-    )
+    style = label_style(THEMES[theme])
+    for z in zones:
+        if z["properties"]["sector_num"] is None:
+            point = polylabel(Polygon(project(z["geometry"]["coordinates"][0])), tolerance=1000)
+            ax.text(point.x, point.y, z["id"], **style)
+        else:
+            sector_label(ax, project, renderer, z, style)
+    return fig
+
+
+def polar_view(ax, sign, theme, renderer, style):
+    colors = THEMES[theme]
+    project = projection(f"+proj=laea +lat_0={90 * sign} +datum=WGS84")
+    rim = abs(project([(0, RIM * sign)])[0, 1])
+    ax.set_xlim(-rim, rim)
+    ax.set_ylim(-rim, rim)
+    ax.set_axis_off()
+    south, north = sorted((0, 90 * sign))
+    hemisphere = shapely.orient_polygons(shapely.clip_by_rect(land, -180, south, 180, north))
+    ax.add_patch(PathPatch(
+        land_outline(project, hemisphere), facecolor="none", edgecolor=colors["land"], linewidth=0,
+        hatch="......", hatch_linewidth=0.45,
+    ))
+    coast = coastlines(project, hemisphere)
+    ax.add_collection(LineCollection(coast, colors=colors["land"], linewidths=0.3))
+    cap = project(np.column_stack(tracks[74 * sign]))
+    ax.add_patch(PathPatch(
+        MplPath(cap), facecolor="none", edgecolor=MARK[theme], linewidth=0,
+        hatch="////", hatch_linewidth=0.4,
+    ))
+    draw_grid(ax, project, colors, sign)
+    disc = Circle((0, 0), rim, transform=ax.transData)
+    for artist in [*ax.patches, *ax.collections]:
+        artist.set_clip_path(disc)
+    ax.add_patch(Circle(
+        (0, 0), rim, facecolor="none", edgecolor=colors["ink"], linewidth=0.7, clip_on=False,
+    ))
+    ax.plot(0, 0, marker="+", markersize=6, markeredgewidth=0.7, color=colors["ink"])
     for z in zones:
         p = z["properties"]
-        south, north = p["qd_lat_south"], p["qd_lat_north"]
-        area = Polygon(project(z["geometry"]["coordinates"][0]))
-        if p["sector_num"] is None:
-            point = polylabel(area, tolerance=1000)
-            ax.text(point.x, point.y, z["id"], **style)
+        edge = p["qd_lat_south"] if sign > 0 else p["qd_lat_north"]
+        if edge * sign <= 0 or (tracks[edge][1] * sign).min() < RIM:
             continue
-        lons = (p["lon_west"] + p["lon_east"]) / 2 + np.array([-7.5, 0, 7.5])
-        mid = project([(lon, (edge_lat(south, lon) + edge_lat(north, lon)) / 2) for lon in lons])
-        label = ax.text(*mid[1], z["id"], **style)
-        corners = ax.transData.inverted().transform(label.get_window_extent(renderer))
-        if not area.contains(shapely.box(*corners.ravel())):
-            dx, dy = mid[2] - mid[0]
-            label.set_rotation(np.degrees(np.arctan2(dy, dx)))
+        if p["sector_num"] is None:
+            point = polylabel(Polygon(cap), tolerance=1000)
+            ax.text(point.x, point.y, z["id"], **style)
+        else:
+            sector_label(ax, project, renderer, z, style)
+
+
+def polar_map(theme, signs):
+    colors = THEMES[theme]
+    side, gap, top, bottom = 0.12, 0.3, 0.12, 0.32
+    size = (WIDTH_IN - 2 * side - gap * (len(signs) - 1)) / len(signs)
+    height = size + top + bottom
+    fig = Figure(figsize=(WIDTH_IN, height), facecolor=colors["paper"])
+    renderer = FigureCanvasAgg(fig).get_renderer()
+    style = label_style(colors)
+    for i, sign in enumerate(signs):
+        left = side + i * (size + gap)
+        ax = fig.add_axes((left / WIDTH_IN, bottom / height, size / WIDTH_IN, size / height))
+        polar_view(ax, sign, theme, renderer, style)
+    add_footer(fig, side, height, colors)
     return fig
 
 
@@ -170,3 +267,6 @@ def save(fig, name, theme):
 for theme in THEMES:
     save(grid_map(PATTERSON, theme), "grid-patterson", theme)
     save(zones_map(PATTERSON, theme), "zones-patterson", theme)
+    save(polar_map(theme, (1, -1)), "caps-laea", theme)
+    save(polar_map(theme, (1,)), "n6-laea", theme)
+    save(polar_map(theme, (-1,)), "s6-laea", theme)
