@@ -24,6 +24,17 @@ RUN pip install --no-cache-dir \
       python-dateutil==4.0.0 \
       tzdata==2026.6
 
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libexpat1 \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+      fiona==1.10.1 \
+      attrs==26.1.0 \
+      click==8.5.1 \
+      click-plugins==1.1.1.2 \
+      cligj==0.7.2
+
 ADD --chmod=644 --checksum=sha256:e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b \
     https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_land.geojson \
     /usr/local/share/ne_50m_land.geojson
