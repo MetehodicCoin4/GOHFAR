@@ -395,6 +395,8 @@ def preview_card():
 def save(fig, name, theme):
     canvas = FigureCanvasAgg(fig)
     for folder, dpi in DPI.items():
+        if folder == "out/maps":
+            fig.set_facecolor(THEMES[theme]["halo"])
         fig.set_dpi(dpi)
         canvas.draw()
         pixels = np.asarray(canvas.buffer_rgba())
