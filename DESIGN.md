@@ -173,6 +173,13 @@ Each zone splits at its middle meridian into a west and an east half, 15° wide.
 
 That makes **264** halves plus the two caps. Each half lies inside one zone, and a zone's two halves fill it exactly.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="maps/halves-patterson-dark.png">
+  <img alt="World map of the 264 GOHFAR halves and the two caps, each labeled with its ID, with dashed lines splitting every zone at its middle meridian" src="maps/halves-patterson-light.png">
+</picture>
+
+*Patterson projection, which enlarges areas toward the poles. Dashed lines split each zone into its west and east halves.*
+
 ## IDs
 
 A zone's ID is its **belt code, a hyphen and its two-digit sector number**. A half adds W or E, and the caps are just N6 and S6.

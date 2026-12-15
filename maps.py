@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
-from matplotlib import font_manager, patheffects
+from matplotlib import font_manager, patheffects, rcParams
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import LineCollection
 from matplotlib.figure import Figure
@@ -34,10 +34,12 @@ BREAKS = (2, 4, 6, 8)
 GEOD = Geod(ellps="WGS84")
 CENTER = (-30, 20)
 SPHERE = 6371008.8
+DASH = (0, (8, 4))
 
 for path in (FONT_FILE, BOLD_FILE):
     font_manager.fontManager.addfont(path)
 FONT = font_manager.FontProperties(fname=FONT_FILE).get_name()
+rcParams["lines.scale_dashes"] = False
 
 
 def features(path):
@@ -51,6 +53,7 @@ def track(belt):
 
 zones = features("out/zones.geojson")
 belts = features("out/belts.geojson")
+halves = features("out/halves.geojson")
 land = shapely.orient_polygons([shape(f["geometry"]) for f in features(LAND_FILE)])
 props = [z["properties"] for z in zones]
 rows = sorted({(p["qd_lat_south"], p["qd_lat_north"], p["belt_code"], p["sector_num"] is None) for p in props})
@@ -98,9 +101,13 @@ def coastlines(project, geoms):
     return [project(line.coords) for line in lines]
 
 
+def meridian(south, north, lon):
+    return [(lon, lat) for lat in np.linspace(edge_lat(south, lon), edge_lat(north, lon), 50)]
+
+
 def sector_edges(sign=0):
     return [
-        [(lon, lat) for lat in np.linspace(edge_lat(south, lon), edge_lat(north, lon), 50)]
+        meridian(south, north, lon)
         for south, north, _, cap in rows if not cap and (south + north) * sign >= 0
         for _, lon, _ in sectors
     ]
@@ -111,7 +118,7 @@ def clip_lines(lines, area):
     return [np.asarray(part.coords) for part in parts[shapely.length(parts) > 0]]
 
 
-def draw_grid(ax, project, colors, sign=0, area=None):
+def draw_grid(ax, project, colors, sign=0, area=None, dashed=False):
     parallels = [
         part for b in belts if b["properties"]["qd_lat"] * sign >= 0
         for part in b["geometry"]["coordinates"]
@@ -119,7 +126,10 @@ def draw_grid(ax, project, colors, sign=0, area=None):
     meridians = sector_edges(sign)
     if area is not None:
         parallels, meridians = clip_lines(parallels, area), clip_lines(meridians, area)
-    ax.add_collection(LineCollection([project(m) for m in meridians], colors=colors["hair"], linewidths=0.35))
+    ax.add_collection(LineCollection(
+        [project(m) for m in meridians], colors=colors["ink"], linewidths=0.45,
+        linestyles=DASH if dashed else "solid",
+    ))
     ax.add_collection(LineCollection(
         [project(p) for p in parallels], colors=colors["ink"], linewidths=0.9, capstyle="round",
     ))
@@ -148,8 +158,9 @@ def upright(direction):
 def sector_label(ax, project, renderer, z, style):
     p = z["properties"]
     south, north = p["qd_lat_south"], p["qd_lat_north"]
+    west, east = p["lon_west"], p["lon_east"]
     area = Polygon(project(zone_ring(z)))
-    lons = (p["lon_west"] + p["lon_east"]) / 2 + np.array([-7.5, 0, 7.5])
+    lons = (west + east) / 2 + (east - west) / 4 * np.array([-1, 0, 1])
     mid = sum(project([(x, edge_lat(q, x)) for x in lons]) for q in (south, north)) / 2
     outer, inner = project([(lons[1], edge_lat(q, lons[1])) for q in sorted((south, north), key=abs)])
     along = (inner - outer) / np.hypot(*(inner - outer))
@@ -166,6 +177,15 @@ def sector_label(ax, project, renderer, z, style):
             break
     label.set_position(center)
     label.set_rotation(angle)
+
+
+def label_all(ax, project, renderer, items, style):
+    for z in items:
+        if z["properties"]["sector_num"] is None:
+            point = polylabel(Polygon(project(zone_ring(z))), tolerance=1000)
+            ax.text(point.x, point.y, z["id"], **style)
+        else:
+            sector_label(ax, project, renderer, z, style)
 
 
 def world_axes(proj, theme, side, top, bottom):
@@ -214,14 +234,20 @@ def grid_map(proj, theme):
 
 def zones_map(proj, theme):
     fig, ax, project = world_map(proj, theme, side=0.12, top=0.12)
-    renderer = FigureCanvasAgg(fig).get_renderer()
-    style = label_style(THEMES[theme])
-    for z in zones:
-        if z["properties"]["sector_num"] is None:
-            point = polylabel(Polygon(project(zone_ring(z))), tolerance=1000)
-            ax.text(point.x, point.y, z["id"], **style)
-        else:
-            sector_label(ax, project, renderer, z, style)
+    label_all(ax, project, FigureCanvasAgg(fig).get_renderer(), zones, label_style(THEMES[theme]))
+    return fig
+
+
+def halves_map(proj, theme):
+    fig, ax, project = world_map(proj, theme, side=0.12, top=0.12)
+    splits = [
+        meridian(south, north, (west + east) / 2)
+        for south, north, _, cap in rows if not cap for _, west, east in sectors
+    ]
+    ax.add_collection(LineCollection(
+        [project(s) for s in splits], colors=MARK[theme], linewidths=0.45, linestyles=DASH,
+    ))
+    label_all(ax, project, FigureCanvasAgg(fig).get_renderer(), halves, label_style(THEMES[theme], 4.5))
     return fig
 
 
@@ -305,14 +331,7 @@ def sizes_map(theme):
     ax.add_collection(LineCollection(coast, colors=colors["hair"], linewidths=0.45))
     draw_grid(ax, project, colors)
     ax.plot(*frame.T, color=colors["ink"], linewidth=0.7, clip_on=False)
-    renderer = FigureCanvasAgg(fig).get_renderer()
-    style = label_style(colors, 4.5)
-    for z in zones:
-        if z["properties"]["sector_num"] is None:
-            point = polylabel(Polygon(project(zone_ring(z))), tolerance=1000)
-            ax.text(point.x, point.y, z["id"], **style)
-        else:
-            sector_label(ax, project, renderer, z, style)
+    label_all(ax, project, FigureCanvasAgg(fig).get_renderer(), zones, label_style(colors, 4.5))
     height = fig.get_figheight()
     names = [f"under {BREAKS[0]}"]
     names += [f"{a}\N{EN DASH}{b}" for a, b in zip(BREAKS, BREAKS[1:])]
@@ -353,7 +372,7 @@ def globe(ax, theme):
         hatch="......", hatch_linewidth=0.45,
     ))
     ax.add_collection(LineCollection(coastlines(project, shown), colors=colors["land"], linewidths=0.3))
-    draw_grid(ax, project, colors, area=near)
+    draw_grid(ax, project, colors, area=near, dashed=True)
     ax.add_patch(Circle(
         (0, 0), SPHERE, facecolor="none", edgecolor=colors["ink"], linewidth=0.7, clip_on=False,
     ))
@@ -389,6 +408,7 @@ def save(fig, name, theme):
 for theme in THEMES:
     save(grid_map(PATTERSON, theme), "grid-patterson", theme)
     save(zones_map(PATTERSON, theme), "zones-patterson", theme)
+    save(halves_map(PATTERSON, theme), "halves-patterson", theme)
     save(polar_map(theme, (1, -1)), "caps-laea", theme)
     save(polar_map(theme, (1,)), "n6-laea", theme)
     save(polar_map(theme, (-1,)), "s6-laea", theme)
