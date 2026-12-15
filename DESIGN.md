@@ -116,8 +116,8 @@ Poleward of the oval, most field lines are open: they connect to the solar wind 
 The cap edge can't go above 74°. The geographic South Pole sits at QD -74.76° (2025.0) and moves about 0.014° a year deeper into the cap. With a 75° edge it would fall just outside the southern cap, and all twelve sectors of the S5 belt would meet there.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="maps/caps-laea-dark.png">
-  <img alt="Two polar maps, north and south, with the caps N6 and S6 hatched and the zones around them labeled with their IDs" src="maps/caps-laea-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/caps-laea-dark.png">
+  <img alt="Two polar maps, north and south, with the caps N6 and S6 hatched and the zones around them labeled with their IDs" src="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/caps-laea-light.png">
 </picture>
 
 *Lambert azimuthal equal-area projection, which keeps areas true, from each pole out to 35° latitude. Hatching marks the caps, and crosses mark the geographic poles.*
@@ -161,8 +161,8 @@ Measured on the WGS84 ellipsoid, zones range from 0.82 to 8.61 million km², and
 Across all 134, zones average 3.81 million km², against 6.0 million for CIRAF's 85 zones ([ITU-R SM.1413-4](https://www.itu.int/rec/R-REC-SM.1413/en)).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="maps/sizes-eqearth-dark.png">
-  <img alt="World map of the 134 GOHFAR zones, each textured by its area, from blank for the smallest to solid gray for the largest, with their IDs" src="maps/sizes-eqearth-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/sizes-eqearth-dark.png">
+  <img alt="World map of the 134 GOHFAR zones, each textured by its area, from blank for the smallest to solid gray for the largest, with their IDs" src="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/sizes-eqearth-light.png">
 </picture>
 
 *Equal Earth projection, which keeps areas true but distorts shapes toward the poles.*
@@ -174,8 +174,8 @@ Each zone splits at its middle meridian into a west and an east half, 15° wide.
 That makes **264** halves plus the two caps. Each half lies inside one zone, and a zone's two halves fill it exactly.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="maps/halves-patterson-dark.png">
-  <img alt="World map of the 264 GOHFAR halves and the two caps, each labeled with its ID, with dashed lines splitting every zone at its middle meridian" src="maps/halves-patterson-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/halves-patterson-dark.png">
+  <img alt="World map of the 264 GOHFAR halves and the two caps, each labeled with its ID, with dashed lines splitting every zone at its middle meridian" src="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/halves-patterson-light.png">
 </picture>
 
 *Patterson projection, which enlarges areas toward the poles. Dashed lines split each zone into its west and east halves.*
