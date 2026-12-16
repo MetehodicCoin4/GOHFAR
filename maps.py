@@ -350,18 +350,18 @@ def sizes_map(theme):
     return fig
 
 
-def near_side():
-    lon0, lat0 = np.radians(CENTER)
+def near_side(center):
+    lon0, lat0 = np.radians(center)
     lon = np.linspace(-180, 180, 1441)
     a, b = np.sin(lat0), np.cos(lat0) * np.cos(np.radians(lon) - lon0)
     lat = np.degrees(np.arcsin(np.sin(np.radians(0.01)) / np.hypot(a, b)) - np.arctan2(b, a))
     return Polygon([*zip(lon, lat), (180, 90), (-180, 90)])
 
 
-def globe(ax, theme):
+def globe(ax, theme, center=CENTER, dashed=True):
     colors = THEMES[theme]
-    project = projection(f"+proj=ortho +lon_0={CENTER[0]} +lat_0={CENTER[1]} +R={SPHERE}")
-    near = near_side()
+    project = projection(f"+proj=ortho +lon_0={center[0]} +lat_0={center[1]} +R={SPHERE}")
+    near = near_side(center)
     ax.set_xlim(-SPHERE, SPHERE)
     ax.set_ylim(-SPHERE, SPHERE)
     ax.set_axis_off()
@@ -372,7 +372,7 @@ def globe(ax, theme):
         hatch="......", hatch_linewidth=0.45,
     ))
     ax.add_collection(LineCollection(coastlines(project, shown), colors=colors["land"], linewidths=0.3))
-    draw_grid(ax, project, colors, area=near, dashed=True)
+    draw_grid(ax, project, colors, area=near, dashed=dashed)
     ax.add_patch(Circle(
         (0, 0), SPHERE, facecolor="none", edgecolor=colors["ink"], linewidth=0.7, clip_on=False,
     ))
@@ -392,9 +392,41 @@ def preview_card():
     return fig
 
 
-def save(fig, name, theme):
+def globe_map(theme):
+    side, size, margin = 3.2, 2.8, 0.2
+    fig = Figure(figsize=(side, side), facecolor=THEMES[theme]["paper"], dpi=max(DPI.values()))
+    globe(fig.add_axes((margin / side, margin / side, size / side, size / side)), theme)
+    return fig
+
+
+def save_spin(theme):
+    colors = THEMES[theme]
+    side, top, bottom = 0.12, 0.12, 0.32
+    size = WIDTH_IN - 2 * side
+    height = size + top + bottom
+    grays = [v for g in range(256) for v in (g, g, g)]
+    frames = []
+    for k in range(24):
+        fig = Figure(figsize=(WIDTH_IN, height), facecolor=colors["halo"], dpi=100)
+        ax = fig.add_axes((side / WIDTH_IN, bottom / height, size / WIDTH_IN, size / height))
+        globe(ax, theme, (172.5 - 15 * k, CENTER[1]), dashed=False)
+        add_footer(fig, side, colors)
+        canvas = FigureCanvasAgg(fig)
+        canvas.draw()
+        pixels = np.asarray(canvas.buffer_rgba())[:, :, 0]
+        frame = Image.frombytes("P", pixels.shape[::-1], pixels.tobytes())
+        frame.putpalette(grays)
+        frames.append(frame)
+    transparent = {} if theme == "light" else dict(transparency=int(pixels[0, 0]), disposal=2)
+    frames[0].save(
+        f"maps/spin-ortho-{theme}.gif", save_all=True, append_images=frames[1:], duration=250, loop=0,
+        **transparent,
+    )
+
+
+def save(fig, name, theme, sizes=DPI):
     canvas = FigureCanvasAgg(fig)
-    for folder, dpi in DPI.items():
+    for folder, dpi in sizes.items():
         if folder == "out/maps":
             fig.set_facecolor(THEMES[theme]["halo"])
         fig.set_dpi(dpi)
@@ -415,4 +447,7 @@ for theme in THEMES:
     save(polar_map(theme, (1,)), "n6-laea", theme)
     save(polar_map(theme, (-1,)), "s6-laea", theme)
     save(sizes_map(theme), "sizes-eqearth", theme)
+    fig = globe_map(theme)
+    save(fig, "globe-ortho", theme, {f: dpi * WIDTH_IN / fig.get_figwidth() for f, dpi in DPI.items()})
+    save_spin(theme)
 save(preview_card(), "preview-ortho", "dark")

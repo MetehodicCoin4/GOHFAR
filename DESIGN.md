@@ -25,6 +25,13 @@ Earth's magnetic field organizes the ionosphere, because its charged particles m
 
 New York lies 10° south of Kyiv but 2° north of it magnetically. Singapore and Quito, both close to the geographic equator, sit on opposite sides of the magnetic one.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/globe-ortho-dark.png">
+  <img width="440" alt="Globe centered on the Atlantic: the magnetic parallels between the belts run lower over the Americas than over Europe and Africa, crossed by dashed sector meridians" src="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/globe-ortho-light.png">
+</picture>
+
+*Orthographic projection, which shows Earth as seen from far away, centered on 30°W, 20°N, over the Atlantic, where the belts tilt most. Dashed lines mark the sector edges.*
+
 ### Why quasi-dipole
 
 A tilted dipole, the textbook model of Earth's field, fixes only part of this, because the real field is uneven. Along the 60th magnetic parallel north, dipole latitude from IGRF-14's own dipole term ranges from 54.7° over central Siberia to 65.6° southeast of Greenland.

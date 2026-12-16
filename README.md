@@ -11,6 +11,13 @@
 
 *Patterson projection, which enlarges areas toward the poles.*
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/spin-ortho-dark.gif">
+  <img width="440" alt="The same belts and sectors on a turning globe" src="https://raw.githubusercontent.com/MetehodicCoin4/GOHFAR/main/maps/spin-ortho-light.gif">
+</picture>
+
+*Orthographic projection, tilted 20° north and turning like Earth, with one frame centered on each half.*
+
 ## Download
 
 Each release is one zip, `gohfar-<version>.zip`, with the zones, halves and belts as a GeoPackage, a KMZ for Google Earth, GeoJSON and Shapefiles, plus the maps at 7040 px. Its README.txt says which file opens in which program. Get it from the [latest release](https://github.com/MetehodicCoin4/GOHFAR/releases/latest).
@@ -110,12 +117,12 @@ done
 - [`zones.py`](zones.py) draws the 134 zones as polygons in `out/zones.geojson`, each with the [fields](#fields) below.
 - [`halves.py`](halves.py) draws the 264 halves and the 2 caps as polygons in `out/halves.geojson`, each with the same fields plus its own ID and side.
 - [`checks.py`](checks.py) tests the three files: the counts, unique IDs, full coverage without gaps or overlaps, halves that exactly fill their zones, IDs that match their fields, and one IGRF epoch and release version throughout.
-- [`maps.py`](maps.py) draws the maps from the files in `out/`, so it runs after the scripts above. Each map is named for its content, projection and theme, like `grid-patterson-dark.png`. The projection part is the projection's short name in [PROJ](https://proj.org/), such as `laea` for Lambert azimuthal equal-area. Each map comes in two sizes: 1760 px wide for these docs and 7040 px wide for display elsewhere, plus a PDF of the light theme. It also draws `preview-ortho-dark.png`, the repository's 1280 by 640 px social preview, in the dark theme only. At 7040 px the dark maps get a solid background, so they display anywhere; at 1760 px they stay transparent, to blend into GitHub's dark themes.
+- [`maps.py`](maps.py) draws the maps from the files in `out/`, so it runs after the scripts above. Each map is named for its content, projection and theme, like `grid-patterson-dark.png`. The projection part is the projection's short name in [PROJ](https://proj.org/), such as `laea` for Lambert azimuthal equal-area. Each map comes in two sizes: 1760 px wide for these docs and 7040 px wide for display elsewhere, plus a PDF of the light theme. It also draws `preview-ortho-dark.png`, the repository's 1280 by 640 px social preview, in the dark theme only; `globe-ortho`, the same globe on its own in both themes; and the turning globe above, as `spin-ortho-light.gif` and `spin-ortho-dark.gif`, 880 px wide in 24 frames. At 7040 px the dark maps get a solid background, so they display anywhere; at 1760 px they stay transparent, to blend into GitHub's dark themes.
 - [`gohfar.py`](gohfar.py) converts the three GeoJSON files into the other formats: `out/gohfar.gpkg`, a GeoPackage with all three layers and their QGIS styles built in; `out/gohfar.kmz`, the same layers as folders for Google Earth; and `out/shapefile/`, with field names cut to the format's 10 characters.
 - [`styles/`](styles) holds the QGIS styles for the three layers: no fill, the maps' lines, and IDs as labels.
 - [`release.py`](release.py) builds `out/gohfar-<version>.zip`, the file each release carries: [`release/README.txt`](release/README.txt) with the version filled in, all four formats with the QGIS styles next to the GeoJSON and Shapefiles, and the maps at 7040 px.
 
-Outputs go to `out/`, which git ignores: the GeoJSON, in WGS 84 longitude and latitude, the other formats, the full-size maps and the release zip. The 1760 px maps go to `maps/`, which git tracks, so these docs can show them.
+Outputs go to `out/`, which git ignores: the GeoJSON, in WGS 84 longitude and latitude, the other formats, the full-size maps and the release zip. The 1760 px maps and the GIFs go to `maps/`, which git tracks, so these docs can show them.
 
 ## Fields
 
